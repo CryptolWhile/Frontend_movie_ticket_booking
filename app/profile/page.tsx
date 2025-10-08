@@ -20,35 +20,46 @@ const MOCK_USER = {
 const MOCK_BOOKINGS = [
   {
     id: "1",
-    movieTitle: "The Dark Knight",
-    poster: "/action-movie-poster-dark-cinematic.jpg",
-    cinema: "CGV Vincom",
+    movieTitle: "Godzilla: King of the Monsters",
+    poster: "/Poster/godzilla.jpg",
+    cinema: "CGV Vincom Landmark 81",
     date: "15/01/2025",
     time: "19:30",
     seats: ["A5", "A6"],
-    total: "200.000đ",
+    total: "240.000đ",
     status: "confirmed",
   },
   {
     id: "2",
-    movieTitle: "Inception",
-    poster: "/sci-fi-movie-poster-space-dark.jpg",
-    cinema: "Lotte Cinema",
-    date: "10/01/2025",
-    time: "21:00",
+    movieTitle: "Doraemon: Nobita and the Space Heroes",
+    poster: "/Poster/doraemonspaceheroes.jpg",
+    cinema: "Lotte Cinema Gò Vấp",
+    date: "12/01/2025",
+    time: "17:00",
     seats: ["B3", "B4"],
     total: "180.000đ",
     status: "completed",
   },
   {
     id: "3",
-    movieTitle: "The Notebook",
-    poster: "/romance-movie-poster-warm-colors.jpg",
-    cinema: "Galaxy Cinema",
-    date: "05/01/2025",
-    time: "18:00",
+    movieTitle: "Doraemon: Nobita's Great Adventure in the Antarctic Kachi Kochi",
+    poster: "/Poster/doraemonkachikochi.jpg",
+    cinema: "Galaxy Nguyễn Du",
+    date: "10/01/2025",
+    time: "15:30",
     seats: ["C7", "C8"],
     total: "160.000đ",
+    status: "completed",
+  },
+  {
+    id: "4",
+    movieTitle: "Doraemon: Nobita và những bạn khủng long mới",
+    poster: "/Poster/doreamontanchukhunglongcuanobita.jpg",
+    cinema: "BHD Bitexco",
+    date: "08/01/2025",
+    time: "14:00",
+    seats: ["D1", "D2"],
+    total: "170.000đ",
     status: "completed",
   },
 ]
@@ -56,21 +67,42 @@ const MOCK_BOOKINGS = [
 const MOCK_REVIEWS = [
   {
     id: "1",
-    movieTitle: "Inception",
-    poster: "/sci-fi-movie-poster-space-dark.jpg",
+    movieTitle: "Godzilla: King of the Monsters",
+    poster: "/Poster/godzilla.jpg",
     rating: 5,
-    review: "Phim hay tuyệt vời! Cốt truyện phức tạp nhưng rất hấp dẫn. Diễn xuất của Leonardo DiCaprio thật xuất sắc.",
-    date: "11/01/2025",
+    review:
+      "Một bom tấn mãn nhãn! Các trận chiến giữa các Titan thực sự hoành tráng và đầy cảm xúc. Hiệu ứng âm thanh cực kỳ sống động.",
+    date: "16/01/2025",
   },
   {
     id: "2",
-    movieTitle: "The Notebook",
-    poster: "/romance-movie-poster-warm-colors.jpg",
+    movieTitle: "Doraemon: Nobita and the Space Heroes",
+    poster: "/Poster/doraemonspaceheroes.jpg",
     rating: 4,
-    review: "Một bộ phim lãng mạn cảm động. Khiến tôi rơi nước mắt nhiều lần.",
-    date: "06/01/2025",
+    review:
+      "Một chuyến phiêu lưu ngoài vũ trụ đầy vui nhộn. Tình bạn và sự dũng cảm được thể hiện rất đáng yêu, phù hợp cho mọi lứa tuổi.",
+    date: "13/01/2025",
+  },
+  {
+    id: "3",
+    movieTitle: "Doraemon: Nobita's Great Adventure in the Antarctic Kachi Kochi",
+    poster: "/Poster/doraemonkachikochi.jpg",
+    rating: 5,
+    review:
+      "Một câu chuyện cảm động trong bối cảnh băng giá. Hình ảnh đẹp, ý nghĩa sâu sắc về tình bạn và sự hy sinh.",
+    date: "11/01/2025",
+  },
+  {
+    id: "4",
+    movieTitle: "Doraemon: Nobita và những bạn khủng long mới",
+    poster: "/Poster/doreamontanchukhunglongcuanobita.jpg",
+    rating: 4,
+    review:
+      "Bộ phim chạm đến trái tim với thông điệp về tình bạn và bảo vệ thiên nhiên. Rất thích hai chú khủng long dễ thương của Nobita!",
+    date: "09/01/2025",
   },
 ]
+
 
 export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<"bookings" | "reviews">("bookings")

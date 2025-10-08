@@ -33,10 +33,10 @@ export default function AdminDashboard() {
   ]
 
   const recentMovies = [
-    { title: "The Dark Knight", screenings: 12, revenue: "45,000,000 VNĐ", rating: 4.8 },
-    { title: "Inception", screenings: 10, revenue: "38,500,000 VNĐ", rating: 4.7 },
-    { title: "Interstellar", screenings: 8, revenue: "32,000,000 VNĐ", rating: 4.9 },
-    { title: "The Matrix", screenings: 6, revenue: "28,000,000 VNĐ", rating: 4.6 },
+    { title: "Godzilla: King of the Monsters", screenings: 12, revenue: "45,000,000 VNĐ", rating: 8.8 },
+    { title: "Doraemon: Nobita and the Space Heroes", screenings: 10, revenue: "38,500,000 VNĐ", rating: 8.7 },
+    { title: "Doraemon: Nobita's Great Adventure in the Antarctic Kachi Kochi", screenings: 8, revenue: "32,000,000 VNĐ", rating: 8.9 },
+    { title: "Tôi thấy hoa vàng trên cỏ xanh", screenings: 6, revenue: "28,000,000 VNĐ", rating: 8.6 },
   ]
 
   return (
