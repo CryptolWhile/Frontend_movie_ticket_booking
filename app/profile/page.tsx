@@ -1,0 +1,365 @@
+"use client"
+
+import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
+import Header from "@/components/header"
+import { User, Mail, Calendar, MapPin, Clock, Ticket, Star, Edit2, Film, Award } from "lucide-react"
+import Image from "next/image"
+import { useState } from "react"
+
+// Mock data
+const MOCK_USER = {
+  name: "Nguyễn Văn A",
+  email: "nguyenvana@example.com",
+  joinDate: "Tháng 1, 2024",
+  totalBookings: 12,
+  totalReviews: 8,
+  favoriteGenre: "Hành động",
+}
+
+const MOCK_BOOKINGS = [
+  {
+    id: "1",
+    movieTitle: "The Dark Knight",
+    poster: "/action-movie-poster-dark-cinematic.jpg",
+    cinema: "CGV Vincom",
+    date: "15/01/2025",
+    time: "19:30",
+    seats: ["A5", "A6"],
+    total: "200.000đ",
+    status: "confirmed",
+  },
+  {
+    id: "2",
+    movieTitle: "Inception",
+    poster: "/sci-fi-movie-poster-space-dark.jpg",
+    cinema: "Lotte Cinema",
+    date: "10/01/2025",
+    time: "21:00",
+    seats: ["B3", "B4"],
+    total: "180.000đ",
+    status: "completed",
+  },
+  {
+    id: "3",
+    movieTitle: "The Notebook",
+    poster: "/romance-movie-poster-warm-colors.jpg",
+    cinema: "Galaxy Cinema",
+    date: "05/01/2025",
+    time: "18:00",
+    seats: ["C7", "C8"],
+    total: "160.000đ",
+    status: "completed",
+  },
+]
+
+const MOCK_REVIEWS = [
+  {
+    id: "1",
+    movieTitle: "Inception",
+    poster: "/sci-fi-movie-poster-space-dark.jpg",
+    rating: 5,
+    review: "Phim hay tuyệt vời! Cốt truyện phức tạp nhưng rất hấp dẫn. Diễn xuất của Leonardo DiCaprio thật xuất sắc.",
+    date: "11/01/2025",
+  },
+  {
+    id: "2",
+    movieTitle: "The Notebook",
+    poster: "/romance-movie-poster-warm-colors.jpg",
+    rating: 4,
+    review: "Một bộ phim lãng mạn cảm động. Khiến tôi rơi nước mắt nhiều lần.",
+    date: "06/01/2025",
+  },
+]
+
+export default function ProfilePage() {
+  const [activeTab, setActiveTab] = useState<"bookings" | "reviews">("bookings")
+  const [newReview, setNewReview] = useState("")
+  const [newRating, setNewRating] = useState(0)
+
+  const handleSubmitReview = () => {
+    if (newReview.trim() && newRating > 0) {
+      alert(`Đánh giá của bạn đã được gửi!\nĐánh giá: ${newRating} sao\nNội dung: ${newReview}`)
+      setNewReview("")
+      setNewRating(0)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+
+      <div className="relative bg-gradient-to-br from-primary/20 via-background to-background border-b border-border/50">
+        <div className="container mx-auto px-6 lg:px-8 max-w-6xl pt-32 pb-16">
+          <div className="flex flex-col md:flex-row gap-8 items-start md:items-center">
+            {/* Avatar */}
+            <div className="relative">
+              <div className="h-32 w-32 rounded-full bg-gradient-to-br from-primary to-primary/50 flex items-center justify-center flex-shrink-0 shadow-2xl">
+                <User className="h-16 w-16 text-primary-foreground" />
+              </div>
+              <div className="absolute -bottom-2 -right-2 h-10 w-10 rounded-full bg-primary flex items-center justify-center shadow-lg">
+                <Award className="h-5 w-5 text-primary-foreground" />
+              </div>
+            </div>
+
+            {/* User Info */}
+            <div className="flex-1">
+              <h1 className="text-4xl md:text-5xl font-bold mb-3 text-balance">{MOCK_USER.name}</h1>
+              <div className="flex flex-wrap gap-4 text-muted-foreground mb-4">
+                <div className="flex items-center gap-2">
+                  <Mail className="h-4 w-4" />
+                  <span className="text-sm">{MOCK_USER.email}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4" />
+                  <span className="text-sm">Tham gia từ {MOCK_USER.joinDate}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Film className="h-4 w-4" />
+                  <span className="text-sm">Thể loại yêu thích: {MOCK_USER.favoriteGenre}</span>
+                </div>
+              </div>
+              <Button variant="outline" size="sm">
+                <Edit2 className="h-4 w-4 mr-2" />
+                Chỉnh sửa hồ sơ
+              </Button>
+            </div>
+
+            {/* Stats */}
+            <div className="flex gap-6 md:gap-8">
+              <div className="text-center">
+                <div className="text-4xl font-bold text-primary mb-1">{MOCK_USER.totalBookings}</div>
+                <div className="text-xs text-muted-foreground uppercase tracking-wide">Vé đã đặt</div>
+              </div>
+              <div className="text-center">
+                <div className="text-4xl font-bold text-primary mb-1">{MOCK_USER.totalReviews}</div>
+                <div className="text-xs text-muted-foreground uppercase tracking-wide">Đánh giá</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="sticky top-16 z-10 bg-background/80 backdrop-blur-lg border-b border-border/50">
+        <div className="container mx-auto px-6 lg:px-8 max-w-6xl">
+          <div className="flex gap-8">
+            <button
+              onClick={() => setActiveTab("bookings")}
+              className={`py-4 px-2 text-sm font-medium transition-all relative ${
+                activeTab === "bookings" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Ticket className="h-4 w-4" />
+                <span>Vé đã đặt</span>
+              </div>
+              {activeTab === "bookings" && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />
+              )}
+            </button>
+            <button
+              onClick={() => setActiveTab("reviews")}
+              className={`py-4 px-2 text-sm font-medium transition-all relative ${
+                activeTab === "reviews" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Star className="h-4 w-4" />
+                <span>Đánh giá của tôi</span>
+              </div>
+              {activeTab === "reviews" && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-6 lg:px-8 max-w-6xl py-12">
+        {/* Bookings Tab */}
+        {activeTab === "bookings" && (
+          <div className="space-y-6">
+            {MOCK_BOOKINGS.map((booking) => (
+              <div
+                key={booking.id}
+                className="group relative overflow-hidden rounded-xl border border-border/50 bg-card/30 backdrop-blur-sm hover:border-border hover:bg-card/50 transition-all duration-300"
+              >
+                <div className="flex flex-col md:flex-row gap-6 p-6">
+                  {/* Movie Poster */}
+                  <div className="relative w-full md:w-40 h-56 flex-shrink-0 rounded-lg overflow-hidden shadow-lg">
+                    <Image
+                      src={booking.poster || "/placeholder.svg"}
+                      alt={booking.movieTitle}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div
+                      className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-medium backdrop-blur-md ${
+                        booking.status === "confirmed" ? "bg-green-500/90 text-white" : "bg-blue-500/90 text-white"
+                      }`}
+                    >
+                      {booking.status === "confirmed" ? "Sắp chiếu" : "Đã xem"}
+                    </div>
+                  </div>
+
+                  {/* Booking Details */}
+                  <div className="flex-1 space-y-4">
+                    <h3 className="text-2xl font-bold text-balance">{booking.movieTitle}</h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="flex items-center gap-3 text-sm">
+                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                          <MapPin className="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                          <div className="text-xs text-muted-foreground">Rạp chiếu</div>
+                          <div className="font-medium">{booking.cinema}</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 text-sm">
+                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                          <Calendar className="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                          <div className="text-xs text-muted-foreground">Ngày chiếu</div>
+                          <div className="font-medium">{booking.date}</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 text-sm">
+                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                          <Clock className="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                          <div className="text-xs text-muted-foreground">Giờ chiếu</div>
+                          <div className="font-medium">{booking.time}</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 text-sm">
+                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                          <Ticket className="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                          <div className="text-xs text-muted-foreground">Ghế ngồi</div>
+                          <div className="font-medium">{booking.seats.join(", ")}</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-4 border-t border-border/50">
+                      <div>
+                        <div className="text-xs text-muted-foreground mb-1">Tổng tiền</div>
+                        <div className="text-2xl font-bold text-primary">{booking.total}</div>
+                      </div>
+                      {booking.status === "completed" && (
+                        <Button onClick={() => setActiveTab("reviews")} size="lg">
+                          <Star className="h-4 w-4 mr-2" />
+                          Đánh giá phim
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Reviews Tab */}
+        {activeTab === "reviews" && (
+          <div className="space-y-8">
+            {/* Write New Review */}
+            <div className="rounded-xl border border-border/50 bg-card/30 backdrop-blur-sm p-8">
+              <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Edit2 className="h-5 w-5 text-primary" />
+                </div>
+                Viết đánh giá mới
+              </h3>
+              <div className="space-y-6">
+                <div>
+                  <label className="text-sm font-medium mb-3 block">Đánh giá của bạn</label>
+                  <div className="flex gap-2">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        onClick={() => setNewRating(star)}
+                        className="transition-all hover:scale-110 active:scale-95"
+                      >
+                        <Star
+                          className={`h-10 w-10 ${
+                            star <= newRating ? "fill-yellow-500 text-yellow-500" : "text-muted-foreground/30"
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-3 block">Nội dung đánh giá</label>
+                  <Textarea
+                    placeholder="Chia sẻ cảm nhận của bạn về bộ phim..."
+                    value={newReview}
+                    onChange={(e) => setNewReview(e.target.value)}
+                    className="min-h-32 resize-none"
+                  />
+                </div>
+                <Button onClick={handleSubmitReview} size="lg" className="w-full md:w-auto">
+                  Gửi đánh giá
+                </Button>
+              </div>
+            </div>
+
+            {/* Existing Reviews */}
+            <div>
+              <h3 className="text-2xl font-bold mb-6">Đánh giá trước đây</h3>
+              <div className="space-y-6">
+                {MOCK_REVIEWS.map((review) => (
+                  <div
+                    key={review.id}
+                    className="group rounded-xl border border-border/50 bg-card/30 backdrop-blur-sm hover:border-border hover:bg-card/50 transition-all duration-300 overflow-hidden"
+                  >
+                    <div className="flex flex-col md:flex-row gap-6 p-6">
+                      {/* Movie Poster */}
+                      <div className="relative w-full md:w-32 h-44 flex-shrink-0 rounded-lg overflow-hidden shadow-lg">
+                        <Image
+                          src={review.poster || "/placeholder.svg"}
+                          alt={review.movieTitle}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+
+                      {/* Review Content */}
+                      <div className="flex-1 space-y-4">
+                        <div className="flex items-start justify-between gap-4">
+                          <h4 className="text-xl font-bold text-balance">{review.movieTitle}</h4>
+                          <span className="text-xs text-muted-foreground whitespace-nowrap">{review.date}</span>
+                        </div>
+
+                        <div className="flex gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <Star
+                              key={star}
+                              className={`h-5 w-5 ${
+                                star <= review.rating ? "fill-yellow-500 text-yellow-500" : "text-muted-foreground/30"
+                              }`}
+                            />
+                          ))}
+                        </div>
+
+                        <p className="text-muted-foreground leading-relaxed">{review.review}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
