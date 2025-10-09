@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Header } from "@/components/header"
+import Header from "@/components/header"
 import { Button } from "@/components/ui/button"
-import { CheckCircle2, Calendar, Clock, MapPin, Ticket, Download, Mail } from "lucide-react"
+import { CheckCircle2, Calendar, Clock, MapPin, Ticket, Download, Mail, Popcorn } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
@@ -13,21 +13,28 @@ type BookingData = {
     title: string
     genre: string
   }
-  showtime:
-    | {
-        id: number
-        date: string
-        time: string
-        room: string // Added room field
-      }
-    | undefined
-  seats: string[]
+  selectedShowtime: {
+    id: string
+    date: string
+    time: string
+    room: string
+  }
+  selectedSeats: string[]
   ticketQuantities: {
     adult: number
     student: number
   }
+  concessions: Array<{
+    id: string
+    name: string
+    description: string
+    price: number
+    quantity: number
+  }>
   totalPrice: number
-  customer: {
+  concessionsTotal: number
+  grandTotal: number
+  customerInfo: {
     name: string
     email: string
     phone: string
@@ -35,6 +42,7 @@ type BookingData = {
   cinema: {
     name: string
     address: string
+    branch: string
   }
 }
 
@@ -47,7 +55,6 @@ export default function ConfirmationPage() {
     if (storedData) {
       setBookingDetails(JSON.parse(storedData))
     } else {
-      // If no booking data, redirect to home
       router.push("/")
     }
   }, [router])
@@ -111,16 +118,14 @@ export default function ConfirmationPage() {
                   <Calendar className="h-5 w-5 text-muted-foreground mt-0.5" />
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Ngày chiếu</p>
-                    <p className="font-semibold">
-                      {bookingDetails.showtime ? formatDate(bookingDetails.showtime.date) : "-"}
-                    </p>
+                    <p className="font-semibold">{formatDate(bookingDetails.selectedShowtime.date)}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <Clock className="h-5 w-5 text-muted-foreground mt-0.5" />
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Giờ chiếu</p>
-                    <p className="font-semibold">{bookingDetails.showtime?.time || "-"}</p>
+                    <p className="font-semibold">{bookingDetails.selectedShowtime.time}</p>
                   </div>
                 </div>
               </div>
@@ -132,9 +137,7 @@ export default function ConfirmationPage() {
                   <p className="text-sm text-muted-foreground mb-1">Rạp chiếu</p>
                   <p className="font-semibold mb-1">{bookingDetails.cinema.name}</p>
                   <p className="text-sm text-muted-foreground">{bookingDetails.cinema.address}</p>
-                  {bookingDetails.showtime?.room && (
-                    <p className="text-sm font-semibold mt-2">Phòng {bookingDetails.showtime.room}</p>
-                  )}
+                  <p className="text-sm font-semibold mt-2">Phòng {bookingDetails.selectedShowtime.room}</p>
                 </div>
               </div>
 
@@ -142,7 +145,7 @@ export default function ConfirmationPage() {
               <div className="pt-6 border-t border-border">
                 <p className="text-sm text-muted-foreground mb-2">Ghế ngồi</p>
                 <div className="flex flex-wrap gap-2">
-                  {bookingDetails.seats.map((seat) => (
+                  {bookingDetails.selectedSeats.map((seat) => (
                     <div key={seat} className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-semibold">
                       {seat}
                     </div>
@@ -150,6 +153,7 @@ export default function ConfirmationPage() {
                 </div>
               </div>
 
+              {/* Ticket Details */}
               <div className="pt-6 border-t border-border">
                 <p className="text-sm text-muted-foreground mb-3">Chi tiết vé</p>
                 <div className="space-y-2">
@@ -171,8 +175,35 @@ export default function ConfirmationPage() {
                       </span>
                     </div>
                   )}
+                  <div className="flex justify-between pt-2 border-t border-border/50">
+                    <span className="font-medium">Tổng tiền vé</span>
+                    <span className="font-semibold">{bookingDetails.totalPrice.toLocaleString("vi-VN")}đ</span>
+                  </div>
                 </div>
               </div>
+
+              {bookingDetails.concessions && bookingDetails.concessions.length > 0 && (
+                <div className="pt-6 border-t border-border">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Popcorn className="h-4 w-4 text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground">Đồ ăn & nước uống</p>
+                  </div>
+                  <div className="space-y-2">
+                    {bookingDetails.concessions.map((item) => (
+                      <div key={item.id} className="flex justify-between">
+                        <span className="text-muted-foreground">
+                          {item.name} x {item.quantity}
+                        </span>
+                        <span className="font-medium">{(item.price * item.quantity).toLocaleString("vi-VN")}đ</span>
+                      </div>
+                    ))}
+                    <div className="flex justify-between pt-2 border-t border-border/50">
+                      <span className="font-medium">Tổng tiền đồ ăn</span>
+                      <span className="font-semibold">{bookingDetails.concessionsTotal.toLocaleString("vi-VN")}đ</span>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Customer Info */}
               <div className="pt-6 border-t border-border">
@@ -180,24 +211,23 @@ export default function ConfirmationPage() {
                 <div className="space-y-2">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Họ tên</span>
-                    <span className="font-medium">{bookingDetails.customer.name}</span>
+                    <span className="font-medium">{bookingDetails.customerInfo.name}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Email</span>
-                    <span className="font-medium">{bookingDetails.customer.email}</span>
+                    <span className="font-medium">{bookingDetails.customerInfo.email}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Số điện thoại</span>
-                    <span className="font-medium">{bookingDetails.customer.phone}</span>
+                    <span className="font-medium">{bookingDetails.customerInfo.phone}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Total Price */}
               <div className="pt-6 border-t border-border">
                 <div className="flex justify-between items-center">
                   <span className="text-lg font-semibold">Tổng thanh toán</span>
-                  <span className="text-2xl font-bold">{bookingDetails.totalPrice.toLocaleString("vi-VN")}đ</span>
+                  <span className="text-2xl font-bold">{bookingDetails.grandTotal.toLocaleString("vi-VN")}đ</span>
                 </div>
               </div>
             </div>

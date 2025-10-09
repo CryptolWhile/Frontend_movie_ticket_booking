@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Clock, CreditCard, ShoppingCart, Play, AlertCircle } from "lucide-react"
+import { Clock, CreditCard, ShoppingCart, Play, AlertCircle, MapPin, Popcorn } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { getShowtimesByMovieId } from "@/lib/showtimes-data"
+import { concessions } from "@/lib/concessions-data"
 import Link from "next/link"
 
 const seats = [
@@ -40,6 +41,7 @@ type Movie = {
 export function BookingForm({ movie }: { movie: Movie }) {
   const router = useRouter()
   const [step, setStep] = useState(1)
+  const [selectedBranch, setSelectedBranch] = useState<"HCM" | "HN" | null>(null)
   const [selectedShowtime, setSelectedShowtime] = useState<string | null>(null)
   const [selectedSeats, setSelectedSeats] = useState<string[]>([])
   const [ticketQuantities, setTicketQuantities] = useState({
@@ -52,12 +54,19 @@ export function BookingForm({ movie }: { movie: Movie }) {
     email: "",
     phone: "",
   })
+  const [concessionQuantities, setConcessionQuantities] = useState<Record<string, number>>({})
   const [showTrailer, setShowTrailer] = useState(false)
 
   const movieShowtimes = getShowtimesByMovieId(movie.id)
-  const selectedShowtimeData = movieShowtimes.find((s) => s.id === selectedShowtime)
+  const filteredShowtimes = selectedBranch ? movieShowtimes.filter((s) => s.branch === selectedBranch) : movieShowtimes
+  const selectedShowtimeData = filteredShowtimes.find((s) => s.id === selectedShowtime)
 
   const totalPrice = ticketQuantities.adult * TICKET_PRICES.adult + ticketQuantities.student * TICKET_PRICES.student
+  const concessionsTotal = Object.entries(concessionQuantities).reduce((sum, [id, qty]) => {
+    const concession = concessions.find((c) => c.id === id)
+    return sum + (concession ? concession.price * qty : 0)
+  }, 0)
+  const grandTotal = totalPrice + concessionsTotal
   const totalTickets = ticketQuantities.adult + ticketQuantities.student
 
   const hasNoShowtimes = !movie.isNowShowing || movieShowtimes.length === 0
@@ -79,20 +88,34 @@ export function BookingForm({ movie }: { movie: Movie }) {
         title: movie.title,
         genre: movie.genre.join(", "),
       },
-      showtime: selectedShowtimeData,
-      seats: selectedSeats,
+      selectedShowtime: selectedShowtimeData,
+      selectedSeats,
       ticketQuantities,
+      concessions: Object.entries(concessionQuantities)
+        .filter(([_, qty]) => qty > 0)
+        .map(([id, qty]) => ({
+          ...concessions.find((c) => c.id === id)!,
+          quantity: qty,
+        })),
       totalPrice,
-      customer: {
+      concessionsTotal,
+      grandTotal,
+      customerInfo: {
         name: `${customerInfo.firstName} ${customerInfo.lastName}`,
         email: customerInfo.email,
         phone: customerInfo.phone,
       },
       cinema: {
-        name: "CineMax Nguyễn Huệ",
-        address: "123 Nguyễn Huệ, Quận 1, TP.HCM",
+        name: selectedBranch === "HCM" ? "CineMax Nguyễn Huệ" : "CineMax Hà Nội",
+        address: selectedBranch === "HCM" ? "123 Nguyễn Huệ, Quận 1, TP.HCM" : "456 Hoàn Kiếm, Hà Nội",
+        branch: selectedBranch,
       },
     }
+
+    // Save to booking history
+    const bookingHistory = JSON.parse(sessionStorage.getItem("bookingHistory") || "[]")
+    bookingHistory.push(bookingData)
+    sessionStorage.setItem("bookingHistory", JSON.stringify(bookingHistory))
 
     sessionStorage.setItem("bookingData", JSON.stringify(bookingData))
     router.push("/confirmation")
@@ -191,6 +214,7 @@ export function BookingForm({ movie }: { movie: Movie }) {
           </div>
         </div>
 
+        {/* Step 1: Select Ticket Type */}
         <div className="p-6 border border-border/50 rounded-xl shadow-sm bg-background">
           <div className="flex items-center gap-3 mb-6">
             <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-semibold">
@@ -283,7 +307,6 @@ export function BookingForm({ movie }: { movie: Movie }) {
           </div>
         </div>
 
-        {/* Step 2: Select Showtime */}
         <div className="p-6 border border-border/50 rounded-xl shadow-sm bg-background">
           <div className="flex items-center gap-3 mb-6">
             <div
@@ -293,16 +316,64 @@ export function BookingForm({ movie }: { movie: Movie }) {
             >
               2
             </div>
-            <h2 className="text-2xl font-semibold">Chọn suất chiếu</h2>
+            <h2 className="text-2xl font-semibold">Chọn chi nhánh</h2>
           </div>
 
           {totalTickets === 0 ? (
             <p className="text-muted-foreground text-center py-8">Vui lòng chọn loại vé trước</p>
           ) : (
+            <RadioGroup
+              value={selectedBranch || ""}
+              onValueChange={(value) => {
+                setSelectedBranch(value as "HCM" | "HN")
+                setSelectedShowtime(null) // Reset showtime when branch changes
+              }}
+            >
+              <div className="grid grid-cols-2 gap-4">
+                <label
+                  className={`relative flex flex-col items-center justify-center p-6 rounded-lg border-2 cursor-pointer transition-all ${
+                    selectedBranch === "HCM" ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
+                  }`}
+                >
+                  <MapPin className="h-8 w-8 mb-2" />
+                  <span className="font-semibold text-lg">TP. Hồ Chí Minh</span>
+                  <span className="text-sm text-muted-foreground mt-1">CineMax Nguyễn Huệ</span>
+                  <RadioGroupItem value="HCM" className="absolute top-4 right-4" />
+                </label>
+                <label
+                  className={`relative flex flex-col items-center justify-center p-6 rounded-lg border-2 cursor-pointer transition-all ${
+                    selectedBranch === "HN" ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
+                  }`}
+                >
+                  <MapPin className="h-8 w-8 mb-2" />
+                  <span className="font-semibold text-lg">Hà Nội</span>
+                  <span className="text-sm text-muted-foreground mt-1">CineMax Hoàn Kiếm</span>
+                  <RadioGroupItem value="HN" className="absolute top-4 right-4" />
+                </label>
+              </div>
+            </RadioGroup>
+          )}
+        </div>
+
+        <div className="p-6 border border-border/50 rounded-xl shadow-sm bg-background">
+          <div className="flex items-center gap-3 mb-6">
+            <div
+              className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ${
+                selectedBranch ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+              }`}
+            >
+              3
+            </div>
+            <h2 className="text-2xl font-semibold">Chọn suất chiếu</h2>
+          </div>
+
+          {!selectedBranch ? (
+            <p className="text-muted-foreground text-center py-8">Vui lòng chọn chi nhánh trước</p>
+          ) : (
             <div className="space-y-4">
               <RadioGroup value={selectedShowtime?.toString()} onValueChange={(value) => setSelectedShowtime(value)}>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {movieShowtimes.slice(0, 12).map((showtime) => (
+                  {filteredShowtimes.slice(0, 12).map((showtime) => (
                     <label
                       key={showtime.id}
                       className={`relative flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer transition-all ${
@@ -330,7 +401,6 @@ export function BookingForm({ movie }: { movie: Movie }) {
           )}
         </div>
 
-        {/* Step 3: Select Seats */}
         <div className="p-6 border border-border/50 rounded-xl shadow-sm bg-background">
           <div className="flex items-center gap-3 mb-6">
             <div
@@ -338,7 +408,7 @@ export function BookingForm({ movie }: { movie: Movie }) {
                 selectedShowtime ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
               }`}
             >
-              3
+              4
             </div>
             <h2 className="text-2xl font-semibold">Chọn ghế ngồi</h2>
           </div>
@@ -409,7 +479,6 @@ export function BookingForm({ movie }: { movie: Movie }) {
           )}
         </div>
 
-        {/* Step 4: Customer Information */}
         <div className="p-6 border border-border/50 rounded-xl shadow-sm bg-background">
           <div className="flex items-center gap-3 mb-6">
             <div
@@ -419,7 +488,7 @@ export function BookingForm({ movie }: { movie: Movie }) {
                   : "bg-muted text-muted-foreground"
               }`}
             >
-              4
+              5
             </div>
             <h2 className="text-2xl font-semibold">Thông tin khách hàng</h2>
           </div>
@@ -470,7 +539,6 @@ export function BookingForm({ movie }: { movie: Movie }) {
           )}
         </div>
 
-        {/* Step 5: Payment */}
         <div className="p-6 border border-border/50 rounded-xl shadow-sm bg-background">
           <div className="flex items-center gap-3 mb-6">
             <div
@@ -480,7 +548,71 @@ export function BookingForm({ movie }: { movie: Movie }) {
                   : "bg-muted text-muted-foreground"
               }`}
             >
-              5
+              6
+            </div>
+            <h2 className="text-2xl font-semibold">Chọn đồ ăn & nước uống</h2>
+          </div>
+
+          {!customerInfo.email || !customerInfo.phone ? (
+            <p className="text-muted-foreground text-center py-8">Vui lòng điền thông tin khách hàng trước</p>
+          ) : (
+            <div className="space-y-4">
+              {concessions.map((concession) => (
+                <div key={concession.id} className="p-4 border border-border rounded-lg">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-3">
+                      <Popcorn className="h-5 w-5 text-primary" />
+                      <div>
+                        <h3 className="font-semibold">{concession.name}</h3>
+                        <p className="text-sm text-muted-foreground">{concession.description}</p>
+                        <p className="text-sm font-medium mt-1">{concession.price.toLocaleString("vi-VN")}đ</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setConcessionQuantities({
+                            ...concessionQuantities,
+                            [concession.id]: Math.max(0, (concessionQuantities[concession.id] || 0) - 1),
+                          })
+                        }
+                        disabled={!concessionQuantities[concession.id]}
+                      >
+                        -
+                      </Button>
+                      <span className="w-8 text-center font-semibold">{concessionQuantities[concession.id] || 0}</span>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setConcessionQuantities({
+                            ...concessionQuantities,
+                            [concession.id]: (concessionQuantities[concession.id] || 0) + 1,
+                          })
+                        }
+                      >
+                        +
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="p-6 border border-border/50 rounded-xl shadow-sm bg-background">
+          <div className="flex items-center gap-3 mb-6">
+            <div
+              className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ${
+                customerInfo.email && customerInfo.phone
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground"
+              }`}
+            >
+              7
             </div>
             <h2 className="text-2xl font-semibold">Thanh toán</h2>
           </div>
@@ -525,6 +657,15 @@ export function BookingForm({ movie }: { movie: Movie }) {
               <p className="text-sm text-muted-foreground">{movie.genre.join(", ")}</p>
             </div>
 
+            {selectedBranch && (
+              <div className="pt-4 border-t border-border">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Chi nhánh</span>
+                  <span className="font-medium">{selectedBranch === "HCM" ? "TP.HCM" : "Hà Nội"}</span>
+                </div>
+              </div>
+            )}
+
             {totalTickets > 0 && (
               <div className="pt-4 border-t border-border">
                 <h4 className="font-semibold mb-3">Chi tiết vé</h4>
@@ -564,10 +705,42 @@ export function BookingForm({ movie }: { movie: Movie }) {
               </div>
             )}
 
-            <div className="pt-4 border-t border-border">
-              <div className="flex justify-between text-lg font-bold mt-4">
+            {Object.values(concessionQuantities).some((qty) => qty > 0) && (
+              <div className="pt-4 border-t border-border">
+                <h4 className="font-semibold mb-3">Đồ ăn & nước uống</h4>
+                {Object.entries(concessionQuantities)
+                  .filter(([_, qty]) => qty > 0)
+                  .map(([id, qty]) => {
+                    const concession = concessions.find((c) => c.id === id)
+                    if (!concession) return null
+                    return (
+                      <div key={id} className="flex justify-between text-sm mb-2">
+                        <span className="text-muted-foreground">
+                          {concession.name} x {qty}
+                        </span>
+                        <span className="font-medium">{(concession.price * qty).toLocaleString("vi-VN")}đ</span>
+                      </div>
+                    )
+                  })}
+              </div>
+            )}
+
+            <div className="pt-4 border-t border-border space-y-2">
+              {totalPrice > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Tổng vé</span>
+                  <span className="font-medium">{totalPrice.toLocaleString("vi-VN")}đ</span>
+                </div>
+              )}
+              {concessionsTotal > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Tổng đồ ăn</span>
+                  <span className="font-medium">{concessionsTotal.toLocaleString("vi-VN")}đ</span>
+                </div>
+              )}
+              <div className="flex justify-between text-lg font-bold mt-4 pt-2 border-t border-border">
                 <span>Tổng cộng</span>
-                <span>{totalPrice > 0 ? `${totalPrice.toLocaleString("vi-VN")}đ` : "-"}</span>
+                <span>{grandTotal > 0 ? `${grandTotal.toLocaleString("vi-VN")}đ` : "-"}</span>
               </div>
             </div>
 
@@ -576,6 +749,7 @@ export function BookingForm({ movie }: { movie: Movie }) {
               size="lg"
               disabled={
                 totalTickets === 0 ||
+                !selectedBranch ||
                 !selectedShowtime ||
                 selectedSeats.length !== totalTickets ||
                 !customerInfo.email ||

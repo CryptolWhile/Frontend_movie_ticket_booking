@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Film, Calendar, Star, LayoutDashboard, ChevronRight } from "lucide-react"
+import { Film, Calendar, Star, LayoutDashboard, ChevronRight, Popcorn } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const navigation = [
@@ -25,6 +25,11 @@ const navigation = [
     name: "Quản lý đánh giá",
     href: "/admin/reviews",
     icon: Star,
+  },
+  {
+    name: "Quản lý đồ ăn",
+    href: "/admin/concessions",
+    icon: Popcorn,
   },
 ]
 

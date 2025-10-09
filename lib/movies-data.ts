@@ -90,7 +90,7 @@ export const movies: Movie[] = [
     rating: 8.9,
     duration: "135 phút",
     description:
-      "Lấy bối cảnh những năm tháng ác liệt của cuộc kháng chiến, bộ phim tái hiện lại sự hy sinh oanh liệt của những người lính trên chiến trường. Với những trận đánh khốc liệt, máu và nước mắt hòa vào nhau như những cơn mưa đỏ, khán giả sẽ được chứng kiến tinh thần quả cảm, sự mất mát và khát vọng tự do mãnh liệt. Bộ phim không chỉ ca ngợi tinh thần anh hùng mà còn là bản hùng ca lay động trái tim về sự hy sinh thầm lặng.",
+      "Lấy bối cảnh những năm tháng ác liệt của cuộc kháng chiến, bộ phim tái hiện lại sự hy sinh oanh liệt của những người lính trên chiến trường. Với những trận đánh khốc liệt, máu và nước mắt hòa vào nhau như những cơn mưa đỏ, khán giả sẽ được chứng kiến tinh thần quả cảm, sự mất mát v�� khát vọng tự do mãnh liệt. Bộ phim không chỉ ca ngợi tinh thần anh hùng mà còn là bản hùng ca lay động trái tim về sự hy sinh thầm lặng.",
     image: "/Poster/muado.jpg",
     trailer: "https://www.youtube.com/embed/BD6PoZJdt_M?si=z4WvSRB5FDfLA8mZ",
     isNowShowing: false,
