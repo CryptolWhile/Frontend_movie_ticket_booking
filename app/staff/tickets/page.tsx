@@ -113,24 +113,25 @@ export default function StaffTicketSales() {
   return (
     <>
       <StaffHeader />
-      <main className="min-h-screen bg-black">
+      {/* CHANGE> Using semantic bg-background instead of bg-black */}
+      <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8">
           <div className="flex gap-8">
             {/* Main Content */}
             <div className="flex-1">
               <div className="mb-8">
-                <h1 className="text-3xl font-bold text-white mb-2">Bán vé phim</h1>
-                <p className="text-white/60">Chọn phim và chỗ ngồi cho khách hàng</p>
+                <h1 className="text-3xl font-bold text-foreground mb-2">Bán vé phim</h1>
+                <p className="text-muted-foreground">Chọn phim và chỗ ngồi cho khách hàng</p>
               </div>
 
               {/* Step 1: Branch Selection */}
               {currentStep === "branch" && (
                 <div className="space-y-6">
                   <div className="flex items-center gap-3 mb-6">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black font-bold">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
                       1
                     </div>
-                    <h2 className="text-xl font-bold text-white">Chọn chi nhánh</h2>
+                    <h2 className="text-xl font-bold text-foreground">Chọn chi nhánh</h2>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     {[
@@ -143,11 +144,11 @@ export default function StaffTicketSales() {
                           setSelectedBranch(branch.id as "HCM" | "HN")
                           setCurrentStep("movie")
                         }}
-                        className="group relative overflow-hidden rounded-xl border border-white/10 bg-white/5 p-8 text-left hover:bg-white/20 transition-all"
+                        className="group relative overflow-hidden rounded-xl border border-border bg-card p-8 text-left hover:bg-accent transition-all"
                       >
-                        <MapPin className="h-8 w-8 text-white/60 mb-4" />
-                        <h3 className="text-2xl font-bold text-white mb-2">{branch.name}</h3>
-                        <p className="text-white/60">{branch.address}</p>
+                        <MapPin className="h-8 w-8 text-muted-foreground mb-4" />
+                        <h3 className="text-2xl font-bold text-foreground mb-2">{branch.name}</h3>
+                        <p className="text-muted-foreground">{branch.address}</p>
                       </button>
                     ))}
                   </div>
@@ -159,15 +160,15 @@ export default function StaffTicketSales() {
                 <div className="space-y-6">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black font-bold">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
                         2
                       </div>
-                      <h2 className="text-xl font-bold text-white">Chọn phim</h2>
+                      <h2 className="text-xl font-bold text-foreground">Chọn phim</h2>
                     </div>
                     <Button
                       onClick={() => setCurrentStep("branch")}
                       variant="outline"
-                      className="bg-white text-black hover:bg-white/70"
+                      className="bg-primary text-primary-foreground hover:bg-primary/90"
                     >
                       <ChevronLeft className="mr-2 h-4 w-4" />
                       Quay lại
@@ -183,7 +184,7 @@ export default function StaffTicketSales() {
                             setSelectedMovie(movie)
                             setCurrentStep("showtime")
                           }}
-                          className="group relative overflow-hidden rounded-xl border border-white/10 bg-white/5 hover:bg-white/20 transition-all"
+                          className="group relative overflow-hidden rounded-xl border border-border bg-card hover:bg-accent transition-all"
                         >
                           <div className="aspect-[2/3] relative">
                             <Image
@@ -194,8 +195,8 @@ export default function StaffTicketSales() {
                             />
                           </div>
                           <div className="p-4">
-                            <h3 className="font-bold text-white mb-1 line-clamp-1">{movie.title}</h3>
-                            <p className="text-sm text-white/60">{movie.duration}</p>
+                            <h3 className="font-bold text-foreground mb-1 line-clamp-1">{movie.title}</h3>
+                            <p className="text-sm text-muted-foreground">{movie.duration}</p>
                           </div>
                         </button>
                       ))}
@@ -208,15 +209,15 @@ export default function StaffTicketSales() {
                 <div className="space-y-6">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black font-bold">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
                         3
                       </div>
-                      <h2 className="text-xl font-bold text-white">Chọn suất chiếu</h2>
+                      <h2 className="text-xl font-bold text-foreground">Chọn suất chiếu</h2>
                     </div>
                     <Button
                       onClick={() => setCurrentStep("movie")}
                       variant="outline"
-                      className="bg-white text-black hover:bg-white/70"
+                      className="bg-primary text-primary-foreground hover:bg-primary/90"
                     >
                       <ChevronLeft className="mr-2 h-4 w-4" />
                       Quay lại
@@ -230,7 +231,9 @@ export default function StaffTicketSales() {
                         key={day.id}
                         onClick={() => setSelectedDate(day.date)}
                         className={`flex-shrink-0 px-6 py-3 rounded-lg font-medium transition-colors ${
-                          selectedDate === day.date ? "bg-white text-black" : "bg-white/10 text-white hover:bg-white/20"
+                          selectedDate === day.date
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-accent text-foreground hover:bg-accent/80"
                         }`}
                       >
                         {day.label}
@@ -250,13 +253,13 @@ export default function StaffTicketSales() {
                             setSelectedShowtime(showtime)
                             setCurrentStep("tickets")
                           }}
-                          className="rounded-xl border border-white/10 bg-white/5 p-4 hover:bg-white/20 transition-all"
+                          className="rounded-xl border border-border bg-card p-4 hover:bg-accent transition-all"
                         >
                           <div className="flex items-center gap-2 mb-2">
-                            <Clock className="h-4 w-4 text-white/60" />
-                            <span className="text-lg font-bold text-white">{showtime.time}</span>
+                            <Clock className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-lg font-bold text-foreground">{showtime.time}</span>
                           </div>
-                          <div className="text-sm text-white/60">
+                          <div className="text-sm text-muted-foreground">
                             Phòng {showtime.room} • {showtime.availableSeats} chỗ
                           </div>
                         </button>
@@ -269,15 +272,15 @@ export default function StaffTicketSales() {
                 <div className="space-y-6">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black font-bold">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
                         4
                       </div>
-                      <h2 className="text-xl font-bold text-white">Chọn loại vé</h2>
+                      <h2 className="text-xl font-bold text-foreground">Chọn loại vé</h2>
                     </div>
                     <Button
                       onClick={() => setCurrentStep("showtime")}
                       variant="outline"
-                      className="bg-white text-black hover:bg-white/70"
+                      className="bg-primary text-primary-foreground hover:bg-primary/90"
                     >
                       <ChevronLeft className="mr-2 h-4 w-4" />
                       Quay lại
@@ -286,27 +289,29 @@ export default function StaffTicketSales() {
 
                   <div className="max-w-2xl space-y-4">
                     {/* Adult Tickets */}
-                    <div className="rounded-xl border border-white/10 bg-white/5 p-6">
+                    <div className="rounded-xl border border-border bg-card p-6">
                       <div className="flex items-center justify-between mb-4">
                         <div>
-                          <h3 className="text-xl font-bold text-white mb-1">Vé người lớn</h3>
-                          <p className="text-2xl font-bold text-white">{ADULT_TICKET_PRICE.toLocaleString()} VNĐ</p>
+                          <h3 className="text-xl font-bold text-foreground mb-1">Vé người lớn</h3>
+                          <p className="text-2xl font-bold text-foreground">
+                            {ADULT_TICKET_PRICE.toLocaleString()} VNĐ
+                          </p>
                         </div>
                         <div className="flex items-center gap-4">
                           <Button
                             onClick={() => setAdultTickets(Math.max(0, adultTickets - 1))}
                             variant="outline"
                             size="lg"
-                            className="h-12 w-12 p-0 bg-white text-black hover:bg-white/70"
+                            className="h-12 w-12 p-0 bg-primary text-primary-foreground hover:bg-primary/90"
                           >
                             -
                           </Button>
-                          <span className="text-3xl font-bold text-white w-12 text-center">{adultTickets}</span>
+                          <span className="text-3xl font-bold text-foreground w-12 text-center">{adultTickets}</span>
                           <Button
                             onClick={() => setAdultTickets(adultTickets + 1)}
                             variant="outline"
                             size="lg"
-                            className="h-12 w-12 p-0 bg-white text-black hover:bg-white/70"
+                            className="h-12 w-12 p-0 bg-primary text-primary-foreground hover:bg-primary/90"
                           >
                             +
                           </Button>
@@ -315,27 +320,29 @@ export default function StaffTicketSales() {
                     </div>
 
                     {/* Child/Student Tickets */}
-                    <div className="rounded-xl border border-white/10 bg-white/5 p-6">
+                    <div className="rounded-xl border border-border bg-card p-6">
                       <div className="flex items-center justify-between mb-4">
                         <div>
-                          <h3 className="text-xl font-bold text-white mb-1">Vé trẻ em / Sinh viên</h3>
-                          <p className="text-2xl font-bold text-white">{CHILD_TICKET_PRICE.toLocaleString()} VNĐ</p>
+                          <h3 className="text-xl font-bold text-foreground mb-1">Vé trẻ em / Sinh viên</h3>
+                          <p className="text-2xl font-bold text-foreground">
+                            {CHILD_TICKET_PRICE.toLocaleString()} VNĐ
+                          </p>
                         </div>
                         <div className="flex items-center gap-4">
                           <Button
                             onClick={() => setChildTickets(Math.max(0, childTickets - 1))}
                             variant="outline"
                             size="lg"
-                            className="h-12 w-12 p-0 bg-white text-black hover:bg-white/70"
+                            className="h-12 w-12 p-0 bg-primary text-primary-foreground hover:bg-primary/90"
                           >
                             -
                           </Button>
-                          <span className="text-3xl font-bold text-white w-12 text-center">{childTickets}</span>
+                          <span className="text-3xl font-bold text-foreground w-12 text-center">{childTickets}</span>
                           <Button
                             onClick={() => setChildTickets(childTickets + 1)}
                             variant="outline"
                             size="lg"
-                            className="h-12 w-12 p-0 bg-white text-black hover:bg-white/70"
+                            className="h-12 w-12 p-0 bg-primary text-primary-foreground hover:bg-primary/90"
                           >
                             +
                           </Button>
@@ -345,14 +352,16 @@ export default function StaffTicketSales() {
 
                     {/* Total Summary */}
                     {(adultTickets > 0 || childTickets > 0) && (
-                      <div className="rounded-xl border border-white/10 bg-gradient-to-br from-white/10 to-transparent p-6">
+                      <div className="rounded-xl border border-border bg-gradient-to-br from-accent to-transparent p-6">
                         <div className="flex justify-between items-center mb-2">
-                          <span className="text-white/80">Tổng số vé:</span>
-                          <span className="text-xl font-bold text-white">{adultTickets + childTickets} vé</span>
+                          <span className="text-muted-foreground">Tổng số vé:</span>
+                          <span className="text-xl font-bold text-foreground">{adultTickets + childTickets} vé</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-white/80">Tổng tiền vé:</span>
-                          <span className="text-2xl font-bold text-white">{ticketsTotal.toLocaleString()} VNĐ</span>
+                          <span className="text-muted-foreground">Tổng tiền vé:</span>
+                          <span className="text-2xl font-bold text-foreground">
+                            {ticketsTotal.toLocaleString()} VNĐ
+                          </span>
                         </div>
                       </div>
                     )}
@@ -361,7 +370,7 @@ export default function StaffTicketSales() {
                   <Button
                     onClick={() => setCurrentStep("seats")}
                     disabled={adultTickets + childTickets === 0}
-                    className="w-full bg-white text-black hover:bg-white/90 h-12 text-base font-medium"
+                    className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-12 text-base font-medium"
                   >
                     Tiếp tục chọn chỗ ngồi
                     <ChevronRight className="ml-2 h-5 w-5" />
@@ -373,17 +382,17 @@ export default function StaffTicketSales() {
                 <div className="space-y-6">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black font-bold">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
                         5
                       </div>
-                      <h2 className="text-xl font-bold text-white">
+                      <h2 className="text-xl font-bold text-foreground">
                         Chọn chỗ ngồi ({selectedSeats.length}/{adultTickets + childTickets})
                       </h2>
                     </div>
                     <Button
                       onClick={() => setCurrentStep("tickets")}
                       variant="outline"
-                      className="bg-white text-black hover:bg-white/70"
+                      className="bg-primary text-primary-foreground hover:bg-primary/90"
                     >
                       <ChevronLeft className="mr-2 h-4 w-4" />
                       Quay lại
@@ -392,8 +401,8 @@ export default function StaffTicketSales() {
 
                   {/* Screen */}
                   <div className="mb-8">
-                    <div className="h-2 bg-gradient-to-b from-white/50 to-transparent rounded-t-full mb-2" />
-                    <p className="text-center text-white/60 text-sm">Màn hình</p>
+                    <div className="h-2 bg-gradient-to-b from-primary/50 to-transparent rounded-t-full mb-2" />
+                    <p className="text-center text-muted-foreground text-sm">Màn hình</p>
                   </div>
 
                   {/* Seat Map */}
@@ -407,10 +416,10 @@ export default function StaffTicketSales() {
                             disabled={seat.isBooked}
                             className={`h-10 w-10 rounded-lg text-xs font-medium transition-all ${
                               seat.isBooked
-                                ? "bg-white/10 text-white/30 cursor-not-allowed"
+                                ? "bg-accent/50 text-muted-foreground cursor-not-allowed"
                                 : selectedSeats.includes(seat.id)
-                                  ? "bg-white text-black"
-                                  : "bg-white/20 text-white hover:bg-white/30"
+                                  ? "bg-primary text-primary-foreground"
+                                  : "bg-accent text-foreground hover:bg-accent/80"
                             }`}
                           >
                             {seat.id}
@@ -423,23 +432,23 @@ export default function StaffTicketSales() {
                   {/* Legend */}
                   <div className="flex justify-center gap-6 mt-6">
                     <div className="flex items-center gap-2">
-                      <div className="h-6 w-6 rounded bg-white/20" />
-                      <span className="text-sm text-white/60">Trống</span>
+                      <div className="h-6 w-6 rounded bg-accent" />
+                      <span className="text-sm text-muted-foreground">Trống</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="h-6 w-6 rounded bg-white" />
-                      <span className="text-sm text-white/60">Đã chọn</span>
+                      <div className="h-6 w-6 rounded bg-primary" />
+                      <span className="text-sm text-muted-foreground">Đã chọn</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="h-6 w-6 rounded bg-white/10" />
-                      <span className="text-sm text-white/60">Đã đặt</span>
+                      <div className="h-6 w-6 rounded bg-accent/50" />
+                      <span className="text-sm text-muted-foreground">Đã đặt</span>
                     </div>
                   </div>
 
                   <Button
                     onClick={() => setCurrentStep("customer")}
                     disabled={selectedSeats.length !== adultTickets + childTickets}
-                    className="w-full bg-white text-black hover:bg-white/90 h-12 text-base font-medium"
+                    className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-12 text-base font-medium"
                   >
                     Tiếp tục
                     <ChevronRight className="ml-2 h-5 w-5" />
@@ -451,15 +460,15 @@ export default function StaffTicketSales() {
                 <div className="space-y-6">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black font-bold">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
                         6
                       </div>
-                      <h2 className="text-xl font-bold text-white">Thông tin khách hàng (Tùy chọn)</h2>
+                      <h2 className="text-xl font-bold text-foreground">Thông tin khách hàng (Tùy chọn)</h2>
                     </div>
                     <Button
                       onClick={() => setCurrentStep("seats")}
                       variant="outline"
-                      className="bg-white text-black hover:bg-white/70"
+                      className="bg-primary text-primary-foreground hover:bg-primary/90"
                     >
                       <ChevronLeft className="mr-2 h-4 w-4" />
                       Quay lại
@@ -468,31 +477,31 @@ export default function StaffTicketSales() {
 
                   <div className="space-y-4 max-w-2xl">
                     <div>
-                      <Label htmlFor="name" className="text-white mb-2 block">
+                      <Label htmlFor="name" className="text-foreground mb-2 block">
                         Họ tên
                       </Label>
                       <Input
                         id="name"
                         value={customerInfo.name}
                         onChange={(e) => setCustomerInfo({ ...customerInfo, name: e.target.value })}
-                        className="bg-white/10 border-white/20 text-white h-12"
+                        className="bg-accent border-border text-foreground h-12"
                         placeholder="Nhập họ tên khách hàng"
                       />
                     </div>
                     <div>
-                      <Label htmlFor="phone" className="text-white mb-2 block">
+                      <Label htmlFor="phone" className="text-foreground mb-2 block">
                         Số điện thoại
                       </Label>
                       <Input
                         id="phone"
                         value={customerInfo.phone}
                         onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
-                        className="bg-white/10 border-white/20 text-white h-12"
+                        className="bg-accent border-border text-foreground h-12"
                         placeholder="Nhập số điện thoại"
                       />
                     </div>
                     <div>
-                      <Label htmlFor="email" className="text-white mb-2 block">
+                      <Label htmlFor="email" className="text-foreground mb-2 block">
                         Email
                       </Label>
                       <Input
@@ -500,7 +509,7 @@ export default function StaffTicketSales() {
                         type="email"
                         value={customerInfo.email}
                         onChange={(e) => setCustomerInfo({ ...customerInfo, email: e.target.value })}
-                        className="bg-white/10 border-white/20 text-white h-12"
+                        className="bg-accent border-border text-foreground h-12"
                         placeholder="Nhập email"
                       />
                     </div>
@@ -509,7 +518,7 @@ export default function StaffTicketSales() {
                   <div className="flex gap-3">
                     <Button
                       onClick={() => setCurrentStep("concessions")}
-                      className="flex-1 bg-white text-black hover:bg-white/90 h-12 text-base font-medium"
+                      className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90 h-12 text-base font-medium"
                     >
                       Tiếp tục
                       <ChevronRight className="ml-2 h-5 w-5" />
@@ -520,7 +529,7 @@ export default function StaffTicketSales() {
                         setCurrentStep("concessions")
                       }}
                       variant="outline"
-                      className="bg-white text-black hover:bg-white/70 h-12"
+                      className="bg-primary text-primary-foreground hover:bg-primary/90 h-12"
                     >
                       Bỏ qua
                     </Button>
@@ -532,15 +541,15 @@ export default function StaffTicketSales() {
                 <div className="space-y-6">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black font-bold">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
                         7
                       </div>
-                      <h2 className="text-xl font-bold text-white">Thêm đồ ăn (Tùy chọn)</h2>
+                      <h2 className="text-xl font-bold text-foreground">Thêm đồ ăn (Tùy chọn)</h2>
                     </div>
                     <Button
                       onClick={() => setCurrentStep("customer")}
                       variant="outline"
-                      className="border-white/20 text-black hover:bg-white/20"
+                      className="bg-primary text-primary-foreground hover:bg-primary/90"
                     >
                       <ChevronLeft className="mr-2 h-4 w-4" />
                       Quay lại
@@ -553,28 +562,28 @@ export default function StaffTicketSales() {
                       return (
                         <div
                           key={item.id}
-                          className="rounded-xl border border-white/10 bg-white/5 p-6 flex items-center justify-between"
+                          className="rounded-xl border border-border bg-card p-6 flex items-center justify-between"
                         >
                           <div className="flex-1">
-                            <h3 className="font-bold text-white mb-1">{item.name}</h3>
-                            <p className="text-sm text-white/60 mb-2">{item.description}</p>
-                            <p className="text-lg font-bold text-white">{item.price.toLocaleString()} VNĐ</p>
+                            <h3 className="font-bold text-foreground mb-1">{item.name}</h3>
+                            <p className="text-sm text-muted-foreground mb-2">{item.description}</p>
+                            <p className="text-lg font-bold text-foreground">{item.price.toLocaleString()} VNĐ</p>
                           </div>
                           <div className="flex items-center gap-3">
                             <Button
                               onClick={() => updateConcessionQuantity(item.id, Math.max(0, quantity - 1))}
                               variant="outline"
                               size="sm"
-                              className="h-10 w-10 p-0 bg-white text-black hover:bg-white/70"
+                              className="h-10 w-10 p-0 bg-primary text-primary-foreground hover:bg-primary/90"
                             >
                               -
                             </Button>
-                            <span className="text-white font-bold w-8 text-center">{quantity}</span>
+                            <span className="text-foreground font-bold w-8 text-center">{quantity}</span>
                             <Button
                               onClick={() => updateConcessionQuantity(item.id, quantity + 1)}
                               variant="outline"
                               size="sm"
-                              className="h-10 w-10 p-0 bg-white text-black hover:bg-white/70"
+                              className="h-10 w-10 p-0 bg-primary text-primary-foreground hover:bg-primary/90"
                             >
                               +
                             </Button>
@@ -587,7 +596,7 @@ export default function StaffTicketSales() {
                   <div className="flex gap-3">
                     <Button
                       onClick={() => setCurrentStep("review")}
-                      className="flex-1 bg-white text-black hover:bg-white/90 h-12 text-base font-medium"
+                      className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90 h-12 text-base font-medium"
                     >
                       Xem lại đơn hàng
                       <ChevronRight className="ml-2 h-5 w-5" />
@@ -598,7 +607,7 @@ export default function StaffTicketSales() {
                         setCurrentStep("review")
                       }}
                       variant="outline"
-                      className="bg-white text-black hover:bg-white/70 h-12"
+                      className="bg-primary text-primary-foreground hover:bg-primary/90 h-12"
                     >
                       Bỏ qua
                     </Button>
@@ -610,15 +619,15 @@ export default function StaffTicketSales() {
                 <div className="space-y-6">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black font-bold">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
                         8
                       </div>
-                      <h2 className="text-xl font-bold text-white">Xác nhận đơn hàng</h2>
+                      <h2 className="text-xl font-bold text-foreground">Xác nhận đơn hàng</h2>
                     </div>
                     <Button
                       onClick={() => setCurrentStep("concessions")}
                       variant="outline"
-                      className="bg-white text-black hover:bg-white/70"
+                      className="bg-primary text-primary-foreground hover:bg-primary/90"
                     >
                       <ChevronLeft className="mr-2 h-4 w-4" />
                       Quay lại
@@ -627,50 +636,61 @@ export default function StaffTicketSales() {
 
                   <div className="space-y-4">
                     {/* Movie & Showtime */}
-                    <div className="rounded-xl border border-white/10 bg-white/5 p-6">
-                      <h3 className="font-bold text-white mb-4">Thông tin vé</h3>
-                      <div className="space-y-2 text-white/80">
+                    <div className="rounded-xl border border-border bg-card p-6">
+                      <h3 className="font-bold text-foreground mb-4">Thông tin vé</h3>
+                      <div className="space-y-2 text-muted-foreground">
                         <p>
-                          <span className="text-white/60">Phim:</span> {selectedMovie.title}
+                          <span className="text-muted-foreground">Phim:</span>{" "}
+                          <span className="text-foreground">{selectedMovie.title}</span>
                         </p>
                         <p>
-                          <span className="text-white/60">Chi nhánh:</span>{" "}
-                          {selectedBranch === "HCM" ? "Hồ Chí Minh" : "Hà Nội"}
+                          <span className="text-muted-foreground">Chi nhánh:</span>{" "}
+                          <span className="text-foreground">{selectedBranch === "HCM" ? "Hồ Chí Minh" : "Hà Nội"}</span>
                         </p>
                         <p>
-                          <span className="text-white/60">Suất chiếu:</span> {selectedShowtime.time} -{" "}
-                          {selectedShowtime.date} - Phòng {selectedShowtime.room}
+                          <span className="text-muted-foreground">Suất chiếu:</span>{" "}
+                          <span className="text-foreground">
+                            {selectedShowtime.time} - {selectedShowtime.date} - Phòng {selectedShowtime.room}
+                          </span>
                         </p>
                         <p>
-                          <span className="text-white/60">Vé người lớn:</span> {adultTickets} x{" "}
-                          {ADULT_TICKET_PRICE.toLocaleString()} VNĐ
+                          <span className="text-muted-foreground">Vé người lớn:</span>{" "}
+                          <span className="text-foreground">
+                            {adultTickets} x {ADULT_TICKET_PRICE.toLocaleString()} VNĐ
+                          </span>
                         </p>
                         <p>
-                          <span className="text-white/60">Vé trẻ em/SV:</span> {childTickets} x{" "}
-                          {CHILD_TICKET_PRICE.toLocaleString()} VNĐ
+                          <span className="text-muted-foreground">Vé trẻ em/SV:</span>{" "}
+                          <span className="text-foreground">
+                            {childTickets} x {CHILD_TICKET_PRICE.toLocaleString()} VNĐ
+                          </span>
                         </p>
                         <p>
-                          <span className="text-white/60">Ghế:</span> {selectedSeats.join(", ")}
+                          <span className="text-muted-foreground">Ghế:</span>{" "}
+                          <span className="text-foreground">{selectedSeats.join(", ")}</span>
                         </p>
                       </div>
                     </div>
 
                     {/* Customer Info */}
                     {customerInfo.name && (
-                      <div className="rounded-xl border border-white/10 bg-white/5 p-6">
-                        <h3 className="font-bold text-white mb-4">Thông tin khách hàng</h3>
-                        <div className="space-y-2 text-white/80">
+                      <div className="rounded-xl border border-border bg-card p-6">
+                        <h3 className="font-bold text-foreground mb-4">Thông tin khách hàng</h3>
+                        <div className="space-y-2 text-muted-foreground">
                           <p>
-                            <span className="text-white/60">Họ tên:</span> {customerInfo.name}
+                            <span className="text-muted-foreground">Họ tên:</span>{" "}
+                            <span className="text-foreground">{customerInfo.name}</span>
                           </p>
                           {customerInfo.phone && (
                             <p>
-                              <span className="text-white/60">SĐT:</span> {customerInfo.phone}
+                              <span className="text-muted-foreground">SĐT:</span>{" "}
+                              <span className="text-foreground">{customerInfo.phone}</span>
                             </p>
                           )}
                           {customerInfo.email && (
                             <p>
-                              <span className="text-white/60">Email:</span> {customerInfo.email}
+                              <span className="text-muted-foreground">Email:</span>{" "}
+                              <span className="text-foreground">{customerInfo.email}</span>
                             </p>
                           )}
                         </div>
@@ -679,17 +699,19 @@ export default function StaffTicketSales() {
 
                     {/* Concessions */}
                     {selectedConcessions.length > 0 && (
-                      <div className="rounded-xl border border-white/10 bg-white/5 p-6">
-                        <h3 className="font-bold text-white mb-4">Đồ ăn & Uống</h3>
+                      <div className="rounded-xl border border-border bg-card p-6">
+                        <h3 className="font-bold text-foreground mb-4">Đồ ăn & Uống</h3>
                         <div className="space-y-2">
                           {selectedConcessions.map((item) => {
                             const concession = concessions.find((c) => c.id === item.id)
                             return (
-                              <div key={item.id} className="flex justify-between text-white/80">
+                              <div key={item.id} className="flex justify-between text-muted-foreground">
                                 <span>
                                   {concession?.name} x{item.quantity}
                                 </span>
-                                <span>{((concession?.price || 0) * item.quantity).toLocaleString()} VNĐ</span>
+                                <span className="text-foreground">
+                                  {((concession?.price || 0) * item.quantity).toLocaleString()} VNĐ
+                                </span>
                               </div>
                             )
                           })}
@@ -700,7 +722,7 @@ export default function StaffTicketSales() {
 
                   <Button
                     onClick={handleComplete}
-                    className="w-full bg-white text-black hover:bg-white/90 h-14 text-lg font-bold"
+                    className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-14 text-lg font-bold"
                   >
                     <Check className="mr-2 h-5 w-5" />
                     Hoàn tất & Xuất hóa đơn
@@ -711,33 +733,33 @@ export default function StaffTicketSales() {
 
             {/* Order Summary Sidebar */}
             <div className="w-80 flex-shrink-0">
-              <div className="sticky top-24 rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm p-6">
-                <h3 className="text-xl font-bold text-white mb-6">Tóm tắt đơn hàng</h3>
+              <div className="sticky top-24 rounded-xl border border-border bg-card backdrop-blur-sm p-6">
+                <h3 className="text-xl font-bold text-foreground mb-6">Tóm tắt đơn hàng</h3>
 
                 <div className="space-y-4 mb-6">
                   {selectedBranch && (
-                    <div className="flex items-center gap-3 text-white/80">
-                      <MapPin className="h-5 w-5 text-white/60" />
+                    <div className="flex items-center gap-3 text-muted-foreground">
+                      <MapPin className="h-5 w-5 text-muted-foreground" />
                       <span>{selectedBranch === "HCM" ? "Hồ Chí Minh" : "Hà Nội"}</span>
                     </div>
                   )}
                   {selectedMovie && (
-                    <div className="flex items-center gap-3 text-white/80">
-                      <Calendar className="h-5 w-5 text-white/60" />
+                    <div className="flex items-center gap-3 text-muted-foreground">
+                      <Calendar className="h-5 w-5 text-muted-foreground" />
                       <span className="line-clamp-1">{selectedMovie.title}</span>
                     </div>
                   )}
                   {selectedShowtime && (
-                    <div className="flex items-center gap-3 text-white/80">
-                      <Clock className="h-5 w-5 text-white/60" />
+                    <div className="flex items-center gap-3 text-muted-foreground">
+                      <Clock className="h-5 w-5 text-muted-foreground" />
                       <span>
                         {selectedShowtime.time} - Phòng {selectedShowtime.room}
                       </span>
                     </div>
                   )}
                   {(adultTickets > 0 || childTickets > 0) && (
-                    <div className="flex items-center gap-3 text-white/80">
-                      <Users className="h-5 w-5 text-white/60" />
+                    <div className="flex items-center gap-3 text-muted-foreground">
+                      <Users className="h-5 w-5 text-muted-foreground" />
                       <span>
                         {adultTickets > 0 && `${adultTickets} NL`}
                         {adultTickets > 0 && childTickets > 0 && ", "}
@@ -746,39 +768,43 @@ export default function StaffTicketSales() {
                     </div>
                   )}
                   {selectedSeats.length > 0 && (
-                    <div className="text-white/80">
-                      <span className="text-white/60">Ghế: </span>
-                      {selectedSeats.join(", ")}
+                    <div className="text-muted-foreground">
+                      <span className="text-muted-foreground">Ghế: </span>
+                      <span className="text-foreground">{selectedSeats.join(", ")}</span>
                     </div>
                   )}
                   {selectedConcessions.length > 0 && (
-                    <div className="flex items-center gap-3 text-white/80">
-                      <ShoppingBag className="h-5 w-5 text-white/60" />
+                    <div className="flex items-center gap-3 text-muted-foreground">
+                      <ShoppingBag className="h-5 w-5 text-muted-foreground" />
                       <span>{selectedConcessions.reduce((sum, c) => sum + c.quantity, 0)} món</span>
                     </div>
                   )}
                 </div>
 
-                <div className="border-t border-white/10 pt-4 space-y-3">
+                <div className="border-t border-border pt-4 space-y-3">
                   {adultTickets > 0 && (
-                    <div className="flex justify-between text-white/80">
+                    <div className="flex justify-between text-muted-foreground">
                       <span>Vé NL ({adultTickets})</span>
-                      <span>{(adultTickets * ADULT_TICKET_PRICE).toLocaleString()} VNĐ</span>
+                      <span className="text-foreground">
+                        {(adultTickets * ADULT_TICKET_PRICE).toLocaleString()} VNĐ
+                      </span>
                     </div>
                   )}
                   {childTickets > 0 && (
-                    <div className="flex justify-between text-white/80">
+                    <div className="flex justify-between text-muted-foreground">
                       <span>Vé TE/SV ({childTickets})</span>
-                      <span>{(childTickets * CHILD_TICKET_PRICE).toLocaleString()} VNĐ</span>
+                      <span className="text-foreground">
+                        {(childTickets * CHILD_TICKET_PRICE).toLocaleString()} VNĐ
+                      </span>
                     </div>
                   )}
                   {concessionsTotal > 0 && (
-                    <div className="flex justify-between text-white/80">
+                    <div className="flex justify-between text-muted-foreground">
                       <span>Đồ ăn & Uống</span>
-                      <span>{concessionsTotal.toLocaleString()} VNĐ</span>
+                      <span className="text-foreground">{concessionsTotal.toLocaleString()} VNĐ</span>
                     </div>
                   )}
-                  <div className="border-t border-white/10 pt-3 flex justify-between text-white font-bold text-lg">
+                  <div className="border-t border-border pt-3 flex justify-between text-foreground font-bold text-lg">
                     <span>Tổng cộng</span>
                     <span>{grandTotal.toLocaleString()} VNĐ</span>
                   </div>

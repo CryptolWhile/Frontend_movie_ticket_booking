@@ -15,11 +15,11 @@ export default function StaffHeader() {
   ]
 
   return (
-    <header className="border-b border-white/10 bg-black/50 backdrop-blur-sm sticky top-0 z-50">
+    <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-8">
-            <Link href="/staff" className="text-xl font-bold text-white">
+            <Link href="/staff" className="text-xl font-bold text-foreground">
               CinemaStaff
             </Link>
             <nav className="flex items-center gap-1">
@@ -31,7 +31,9 @@ export default function StaffHeader() {
                     key={item.href}
                     href={item.href}
                     className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      isActive ? "bg-white text-black" : "text-white/70 hover:text-white hover:bg-white/10"
+                      isActive
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground hover:bg-accent"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -41,7 +43,7 @@ export default function StaffHeader() {
               })}
             </nav>
           </div>
-          <Button variant="ghost" size="sm" className="text-white/70 hover:text-white hover:bg-white/10">
+          <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground hover:bg-accent">
             <LogOut className="h-4 w-4 mr-2" />
             Đăng xuất
           </Button>

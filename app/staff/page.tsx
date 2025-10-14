@@ -32,8 +32,8 @@ export default function StaffDashboard() {
       <StaffHeader />
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Chào mừng trở lại</h1>
-          <p className="text-white/60">Quản lý bán vé và đồ ăn tại quầy</p>
+          <h1 className="text-3xl font-bold text-foreground mb-2">Chào mừng trở lại</h1>
+          <p className="text-muted-foreground">Quản lý bán vé và đồ ăn tại quầy</p>
         </div>
 
         {/* Stats Grid */}
@@ -43,7 +43,7 @@ export default function StaffDashboard() {
             return (
               <div
                 key={stat.label}
-                className="relative overflow-hidden rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm p-6"
+                className="relative overflow-hidden rounded-xl border border-border bg-card backdrop-blur-sm p-6"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className={`p-3 rounded-lg bg-gradient-to-br ${stat.color}`}>
@@ -51,8 +51,8 @@ export default function StaffDashboard() {
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm text-white/60">{stat.label}</p>
-                  <p className="text-2xl font-bold text-white">{stat.value}</p>
+                  <p className="text-sm text-muted-foreground">{stat.label}</p>
+                  <p className="text-2xl font-bold text-foreground">{stat.value}</p>
                 </div>
               </div>
             )
@@ -61,7 +61,7 @@ export default function StaffDashboard() {
 
         {/* Quick Actions */}
         <div className="mb-8">
-          <h2 className="text-xl font-bold text-white mb-4">Thao tác nhanh</h2>
+          <h2 className="text-xl font-bold text-foreground mb-4">Thao tác nhanh</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {quickActions.map((action) => {
               const Icon = action.icon
@@ -69,7 +69,7 @@ export default function StaffDashboard() {
                 <Link
                   key={action.href}
                   href={action.href}
-                  className="group relative overflow-hidden rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm p-8 hover:bg-white/10 transition-all"
+                  className="group relative overflow-hidden rounded-xl border border-border bg-card backdrop-blur-sm p-8 hover:bg-accent transition-all"
                 >
                   <div className="flex items-start gap-4">
                     <div
@@ -78,8 +78,8 @@ export default function StaffDashboard() {
                       <Icon className="h-8 w-8 text-white" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-xl font-bold text-white mb-2">{action.title}</h3>
-                      <p className="text-white/60">{action.description}</p>
+                      <h3 className="text-xl font-bold text-foreground mb-2">{action.title}</h3>
+                      <p className="text-muted-foreground">{action.description}</p>
                     </div>
                   </div>
                 </Link>
@@ -90,28 +90,28 @@ export default function StaffDashboard() {
 
         {/* Recent Activity */}
         <div>
-          <h2 className="text-xl font-bold text-white mb-4">Hoạt động gần đây</h2>
-          <div className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm overflow-hidden">
-            <div className="divide-y divide-white/10">
+          <h2 className="text-xl font-bold text-foreground mb-4">Hoạt động gần đây</h2>
+          <div className="rounded-xl border border-border bg-card backdrop-blur-sm overflow-hidden">
+            <div className="divide-y divide-border">
               {[
                 { type: "Vé", customer: "Nguyễn Văn A", amount: "200,000 VNĐ", time: "5 phút trước" },
                 { type: "Đồ ăn", customer: "Trần Thị B", amount: "150,000 VNĐ", time: "12 phút trước" },
                 { type: "Vé", customer: "Lê Văn C", amount: "400,000 VNĐ", time: "18 phút trước" },
                 { type: "Combo", customer: "Phạm Thị D", amount: "550,000 VNĐ", time: "25 phút trước" },
               ].map((activity, index) => (
-                <div key={index} className="flex items-center justify-between p-4 hover:bg-white/5 transition-colors">
+                <div key={index} className="flex items-center justify-between p-4 hover:bg-accent transition-colors">
                   <div className="flex items-center gap-4">
-                    <div className="h-10 w-10 rounded-full bg-white/10 flex items-center justify-center">
-                      <Receipt className="h-5 w-5 text-white/60" />
+                    <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
+                      <Receipt className="h-5 w-5 text-muted-foreground" />
                     </div>
                     <div>
-                      <p className="text-white font-medium">{activity.customer}</p>
-                      <p className="text-sm text-white/60">{activity.type}</p>
+                      <p className="text-foreground font-medium">{activity.customer}</p>
+                      <p className="text-sm text-muted-foreground">{activity.type}</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-white font-medium">{activity.amount}</p>
-                    <p className="text-sm text-white/60">{activity.time}</p>
+                    <p className="text-foreground font-medium">{activity.amount}</p>
+                    <p className="text-sm text-muted-foreground">{activity.time}</p>
                   </div>
                 </div>
               ))}

@@ -79,18 +79,18 @@ export default function StaffInvoice() {
   }
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-background">
       {/* Print Controls - Hidden when printing */}
-      <div className="print:hidden sticky top-0 z-50 bg-black/90 backdrop-blur-sm border-b border-white/10">
+      <div className="print:hidden sticky top-0 z-50 bg-background/90 backdrop-blur-sm border-b border-border">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-xl font-bold text-white">Hóa đơn</h1>
+            <h1 className="text-xl font-bold text-foreground">Hóa đơn</h1>
             <div className="flex gap-3">
-              <Button onClick={handlePrint} className="bg-white text-black hover:bg-white/90">
+              <Button onClick={handlePrint} className="bg-primary text-primary-foreground hover:bg-primary/90">
                 <Printer className="mr-2 h-4 w-4" />
                 In hóa đơn
               </Button>
-              <Button variant="outline" className="border-white/20 text-white hover:bg-white/10 bg-transparent">
+              <Button variant="outline">
                 <Download className="mr-2 h-4 w-4" />
                 Tải PDF
               </Button>

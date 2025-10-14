@@ -36,19 +36,19 @@ export function Header() {
           <nav className="hidden md:flex items-center gap-8">
             <Link
               href="/"
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="text-sm font-medium hover:brightness-75 "
             >
               Trang chủ
             </Link>
             <Link
               href="/movies"
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="text-sm font-medium hover:brightness-75"
             >
               Phim
             </Link>
             <Link
               href="/showtimes"
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="text-sm font-medium hover:brightness-75 "
             >
               Lịch chiếu
             </Link>

@@ -148,7 +148,7 @@ export default function ShowtimesPage() {
                                 <Link key={showtime.id} href={`/booking?movie=${movie.id}`} className="block">
                                   <Button
                                     variant="outline"
-                                    className="w-full hover:bg-primary hover:text-primary-foreground transition-colors bg-transparent"
+                                    className="w-full h-auto p-1.5 "
                                   >
                                     <div className="flex flex-col items-center">
                                       <span className="font-semibold">{showtime.time}</span>
