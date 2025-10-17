@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Clock, CreditCard, ShoppingCart, Play, AlertCircle, MapPin, Popcorn } from "lucide-react"
+import { Clock, CreditCard, ShoppingCart, Play, AlertCircle, MapPin, Popcorn, Award } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { getShowtimesByMovieId } from "@/lib/showtimes-data"
 import { concessions } from "@/lib/concessions-data"
@@ -25,6 +25,8 @@ const TICKET_PRICES = {
   adult: 90000,
   student: 45000,
 }
+
+const POINTS_TO_VND = 1000 // 1 point = 1,000 VND
 
 type Movie = {
   id: number
@@ -57,6 +59,11 @@ export function BookingForm({ movie }: { movie: Movie }) {
   const [concessionQuantities, setConcessionQuantities] = useState<Record<string, number>>({})
   const [showTrailer, setShowTrailer] = useState(false)
 
+  const [pointsToUse, setPointsToUse] = useState(0)
+  const [applyPointsTo, setApplyPointsTo] = useState<"tickets" | "concessions" | null>(null)
+
+  const userPoints = 150
+
   const movieShowtimes = getShowtimesByMovieId(movie.id)
   const filteredShowtimes = selectedBranch ? movieShowtimes.filter((s) => s.branch === selectedBranch) : movieShowtimes
   const selectedShowtimeData = filteredShowtimes.find((s) => s.id === selectedShowtime)
@@ -66,8 +73,22 @@ export function BookingForm({ movie }: { movie: Movie }) {
     const concession = concessions.find((c) => c.id === id)
     return sum + (concession ? concession.price * qty : 0)
   }, 0)
-  const grandTotal = totalPrice + concessionsTotal
+
+  const pointsDiscount = pointsToUse * POINTS_TO_VND
+  let ticketsAfterDiscount = totalPrice
+  let concessionsAfterDiscount = concessionsTotal
+
+  if (applyPointsTo === "tickets") {
+    ticketsAfterDiscount = Math.max(0, totalPrice - pointsDiscount)
+  } else if (applyPointsTo === "concessions") {
+    concessionsAfterDiscount = Math.max(0, concessionsTotal - pointsDiscount)
+  }
+
+  const grandTotal = ticketsAfterDiscount + concessionsAfterDiscount
   const totalTickets = ticketQuantities.adult + ticketQuantities.student
+
+  const maxPointsForTickets = Math.min(userPoints, Math.floor(totalPrice / POINTS_TO_VND))
+  const maxPointsForConcessions = Math.min(userPoints, Math.floor(concessionsTotal / POINTS_TO_VND))
 
   const hasNoShowtimes = !movie.isNowShowing || movieShowtimes.length === 0
 
@@ -99,6 +120,7 @@ export function BookingForm({ movie }: { movie: Movie }) {
         })),
       totalPrice,
       concessionsTotal,
+      pointsDiscount, // Include points discount in booking data
       grandTotal,
       customerInfo: {
         name: `${customerInfo.firstName} ${customerInfo.lastName}`,
@@ -620,22 +642,188 @@ export function BookingForm({ movie }: { movie: Movie }) {
           {!customerInfo.email || !customerInfo.phone ? (
             <p className="text-muted-foreground text-center py-8">Vui lòng điền thông tin khách hàng trước</p>
           ) : (
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="cardNumber">Số thẻ</Label>
-                <div className="relative">
-                  <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input id="cardNumber" placeholder="1234 5678 9012 3456" className="pl-10" />
+            <div className="space-y-6">
+              <div className="p-4 border border-primary/20 rounded-lg bg-primary/5">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <Award className="h-5 w-5 text-primary" />
+                    <h3 className="font-semibold">Sử dụng điểm tích lũy</h3>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-lg font-bold text-primary">{userPoints} điểm</div>
+                    <div className="text-xs text-muted-foreground">Điểm hiện có</div>
+                  </div>
+                </div>
+
+                <p className="text-sm text-muted-foreground mb-4">
+                  1 điểm = {POINTS_TO_VND.toLocaleString("vi-VN")}đ. Chọn mục bạn muốn áp dụng điểm:
+                </p>
+
+                <div className="space-y-3">
+                  {/* Apply points to tickets */}
+                  {totalPrice > 0 && (
+                    <div className="p-3 border border-border rounded-lg">
+                      <div className="flex items-center justify-between mb-2">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="radio"
+                            name="applyPoints"
+                            checked={applyPointsTo === "tickets"}
+                            onChange={() => {
+                              setApplyPointsTo("tickets")
+                              setPointsToUse(0)
+                            }}
+                            className="w-4 h-4"
+                          />
+                          <span className="font-medium">Áp dụng cho vé xem phim</span>
+                        </label>
+                        <span className="text-sm text-muted-foreground">Tối đa {maxPointsForTickets} điểm</span>
+                      </div>
+
+                      {applyPointsTo === "tickets" && (
+                        <div className="mt-3 space-y-2">
+                          <div className="flex items-center gap-3">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setPointsToUse(Math.max(0, pointsToUse - 10))}
+                              disabled={pointsToUse === 0}
+                            >
+                              -10
+                            </Button>
+                            <Input
+                              type="number"
+                              value={pointsToUse}
+                              onChange={(e) => {
+                                const value = Number.parseInt(e.target.value) || 0
+                                setPointsToUse(Math.min(maxPointsForTickets, Math.max(0, value)))
+                              }}
+                              className="text-center"
+                              min={0}
+                              max={maxPointsForTickets}
+                            />
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setPointsToUse(Math.min(maxPointsForTickets, pointsToUse + 10))}
+                              disabled={pointsToUse >= maxPointsForTickets}
+                            >
+                              +10
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={() => setPointsToUse(maxPointsForTickets)}>
+                              Tối đa
+                            </Button>
+                          </div>
+                          {pointsToUse > 0 && (
+                            <p className="text-sm text-primary font-medium">
+                              Giảm {(pointsToUse * POINTS_TO_VND).toLocaleString("vi-VN")}đ cho vé xem phim
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Apply points to concessions */}
+                  {concessionsTotal > 0 && (
+                    <div className="p-3 border border-border rounded-lg">
+                      <div className="flex items-center justify-between mb-2">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="radio"
+                            name="applyPoints"
+                            checked={applyPointsTo === "concessions"}
+                            onChange={() => {
+                              setApplyPointsTo("concessions")
+                              setPointsToUse(0)
+                            }}
+                            className="w-4 h-4"
+                          />
+                          <span className="font-medium">Áp dụng cho bắp nước</span>
+                        </label>
+                        <span className="text-sm text-muted-foreground">Tối đa {maxPointsForConcessions} điểm</span>
+                      </div>
+
+                      {applyPointsTo === "concessions" && (
+                        <div className="mt-3 space-y-2">
+                          <div className="flex items-center gap-3">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setPointsToUse(Math.max(0, pointsToUse - 10))}
+                              disabled={pointsToUse === 0}
+                            >
+                              -10
+                            </Button>
+                            <Input
+                              type="number"
+                              value={pointsToUse}
+                              onChange={(e) => {
+                                const value = Number.parseInt(e.target.value) || 0
+                                setPointsToUse(Math.min(maxPointsForConcessions, Math.max(0, value)))
+                              }}
+                              className="text-center"
+                              min={0}
+                              max={maxPointsForConcessions}
+                            />
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setPointsToUse(Math.min(maxPointsForConcessions, pointsToUse + 10))}
+                              disabled={pointsToUse >= maxPointsForConcessions}
+                            >
+                              +10
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={() => setPointsToUse(maxPointsForConcessions)}>
+                              Tối đa
+                            </Button>
+                          </div>
+                          {pointsToUse > 0 && (
+                            <p className="text-sm text-primary font-medium">
+                              Giảm {(pointsToUse * POINTS_TO_VND).toLocaleString("vi-VN")}đ cho bắp nước
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Clear points selection */}
+                  {applyPointsTo && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setApplyPointsTo(null)
+                        setPointsToUse(0)
+                      }}
+                      className="w-full"
+                    >
+                      Không sử dụng điểm
+                    </Button>
+                  )}
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+
+              {/* Payment card details */}
+              <div className="space-y-4">
+                <h3 className="font-semibold">Thông tin thanh toán</h3>
                 <div className="space-y-2">
-                  <Label htmlFor="expiry">Ngày hết hạn</Label>
-                  <Input id="expiry" placeholder="MM/YY" />
+                  <Label htmlFor="cardNumber">Số thẻ</Label>
+                  <div className="relative">
+                    <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input id="cardNumber" placeholder="1234 5678 9012 3456" className="pl-10" />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="cvv">CVV</Label>
-                  <Input id="cvv" placeholder="123" maxLength={3} />
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="expiry">Ngày hết hạn</Label>
+                    <Input id="expiry" placeholder="MM/YY" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="cvv">CVV</Label>
+                    <Input id="cvv" placeholder="123" maxLength={3} />
+                  </div>
                 </div>
               </div>
             </div>
@@ -738,10 +926,27 @@ export function BookingForm({ movie }: { movie: Movie }) {
                   <span className="font-medium">{concessionsTotal.toLocaleString("vi-VN")}đ</span>
                 </div>
               )}
+
+              {pointsToUse > 0 && applyPointsTo && (
+                <div className="flex justify-between text-sm text-primary">
+                  <span className="flex items-center gap-1">
+                    <Award className="h-4 w-4" />
+                    Giảm giá ({pointsToUse} điểm)
+                  </span>
+                  <span className="font-medium">-{pointsDiscount.toLocaleString("vi-VN")}đ</span>
+                </div>
+              )}
+
               <div className="flex justify-between text-lg font-bold mt-4 pt-2 border-t border-border">
                 <span>Tổng cộng</span>
                 <span>{grandTotal > 0 ? `${grandTotal.toLocaleString("vi-VN")}đ` : "-"}</span>
               </div>
+
+              {pointsToUse > 0 && (
+                <p className="text-xs text-muted-foreground text-center pt-2">
+                  Điểm còn lại sau thanh toán: {userPoints - pointsToUse} điểm
+                </p>
+              )}
             </div>
 
             <Button

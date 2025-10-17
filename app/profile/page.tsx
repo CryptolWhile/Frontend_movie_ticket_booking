@@ -2,10 +2,25 @@
 
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { Input } from "@/components/ui/input"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import Header from "@/components/header"
 import { User, Mail, Calendar, MapPin, Clock, Ticket, Star, Edit2, Film, Award } from "lucide-react"
 import Image from "next/image"
 import { useState } from "react"
+import { movies } from "@/lib/movies-data"
+
+const POINTS_PER_BOOKING = 10
+const POINTS_PER_REVIEW = 5
 
 // Mock data
 const MOCK_USER = {
@@ -16,6 +31,8 @@ const MOCK_USER = {
   totalReviews: 8,
   favoriteGenre: "Hành động",
 }
+
+const totalPoints = MOCK_USER.totalBookings * POINTS_PER_BOOKING + MOCK_USER.totalReviews * POINTS_PER_REVIEW
 
 const MOCK_BOOKINGS = [
   {
@@ -88,8 +105,7 @@ const MOCK_REVIEWS = [
     movieTitle: "Doraemon: Nobita's Great Adventure in the Antarctic Kachi Kochi",
     poster: "/Poster/doraemonkachikochi.jpg",
     rating: 5,
-    review:
-      "Một câu chuyện cảm động trong bối cảnh băng giá. Hình ảnh đẹp, ý nghĩa sâu sắc về tình bạn và sự hy sinh.",
+    review: "Một câu chuyện cảm động trong bối cảnh băng giá. Hình ảnh đẹp, ý nghĩa sâu sắc về tình bạn và sự hy sinh.",
     date: "11/01/2025",
   },
   {
@@ -103,18 +119,34 @@ const MOCK_REVIEWS = [
   },
 ]
 
-
 export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<"bookings" | "reviews">("bookings")
   const [newReview, setNewReview] = useState("")
   const [newRating, setNewRating] = useState(0)
+  const [selectedMovieForReview, setSelectedMovieForReview] = useState<string>("")
+
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
+  const [editedUser, setEditedUser] = useState(MOCK_USER)
+
+  const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false)
+  const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false)
 
   const handleSubmitReview = () => {
-    if (newReview.trim() && newRating > 0) {
-      alert(`Đánh giá của bạn đã được gửi!\nĐánh giá: ${newRating} sao\nNội dung: ${newReview}`)
-      setNewReview("")
-      setNewRating(0)
+    if (newReview.trim() && newRating > 0 && selectedMovieForReview) {
+      setIsReviewDialogOpen(false)
+      setIsSuccessDialogOpen(true)
+
+      // Reset form after a delay
+      setTimeout(() => {
+        setNewReview("")
+        setNewRating(0)
+        setSelectedMovieForReview("")
+      }, 500)
     }
+  }
+
+  const handleSaveProfile = () => {
+    setIsEditDialogOpen(false)
   }
 
   return (
@@ -136,11 +168,11 @@ export default function ProfilePage() {
 
             {/* User Info */}
             <div className="flex-1">
-              <h1 className="text-4xl md:text-5xl font-bold mb-3 text-balance">{MOCK_USER.name}</h1>
+              <h1 className="text-4xl md:text-5xl font-bold mb-3 text-balance">{editedUser.name}</h1>
               <div className="flex flex-wrap gap-4 text-muted-foreground mb-4">
                 <div className="flex items-center gap-2">
                   <Mail className="h-4 w-4" />
-                  <span className="text-sm">{MOCK_USER.email}</span>
+                  <span className="text-sm">{editedUser.email}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4" />
@@ -148,24 +180,65 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Film className="h-4 w-4" />
-                  <span className="text-sm">Thể loại yêu thích: {MOCK_USER.favoriteGenre}</span>
+                  <span className="text-sm">Thể loại yêu thích: {editedUser.favoriteGenre}</span>
                 </div>
               </div>
-              <Button variant="outline" size="sm">
-                <Edit2 className="h-4 w-4 mr-2" />
-                Chỉnh sửa hồ sơ
-              </Button>
+              <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <Edit2 className="h-4 w-4 mr-2" />
+                    Chỉnh sửa hồ sơ
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Chỉnh sửa hồ sơ</DialogTitle>
+                    <DialogDescription>Cập nhật thông tin cá nhân của bạn</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Họ và tên</label>
+                      <Input
+                        value={editedUser.name}
+                        onChange={(e) => setEditedUser({ ...editedUser, name: e.target.value })}
+                        placeholder="Nhập họ và tên"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Email</label>
+                      <Input
+                        type="email"
+                        value={editedUser.email}
+                        onChange={(e) => setEditedUser({ ...editedUser, email: e.target.value })}
+                        placeholder="Nhập email"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Thể loại yêu thích</label>
+                      <Input
+                        value={editedUser.favoriteGenre}
+                        onChange={(e) => setEditedUser({ ...editedUser, favoriteGenre: e.target.value })}
+                        placeholder="Nhập thể loại phim yêu thích"
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                      Hủy
+                    </Button>
+                    <Button onClick={handleSaveProfile}>Lưu thay đổi</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             </div>
 
-            {/* Stats */}
             <div className="flex gap-6 md:gap-8">
               <div className="text-center">
-                <div className="text-4xl font-bold text-primary mb-1">{MOCK_USER.totalBookings}</div>
-                <div className="text-xs text-muted-foreground uppercase tracking-wide">Vé đã đặt</div>
-              </div>
-              <div className="text-center">
-                <div className="text-4xl font-bold text-primary mb-1">{MOCK_USER.totalReviews}</div>
-                <div className="text-xs text-muted-foreground uppercase tracking-wide">Đánh giá</div>
+                <div className="text-4xl font-bold text-primary mb-1">{totalPoints}</div>
+                <div className="text-xs text-muted-foreground uppercase tracking-wide">Điểm tích lũy</div>
+                <div className="text-xs text-muted-foreground mt-1">
+                  {MOCK_USER.totalBookings} vé • {MOCK_USER.totalReviews} đánh giá
+                </div>
               </div>
             </div>
           </div>
@@ -286,7 +359,7 @@ export default function ProfilePage() {
                         <div className="text-2xl font-bold text-primary">{booking.total}</div>
                       </div>
                       {booking.status === "completed" && (
-                        <Button onClick={() => setActiveTab("reviews")} size="lg">
+                        <Button onClick={() => setIsReviewDialogOpen(true)} size="lg">
                           <Star className="h-4 w-4 mr-2" />
                           Đánh giá phim
                         </Button>
@@ -302,7 +375,6 @@ export default function ProfilePage() {
         {/* Reviews Tab */}
         {activeTab === "reviews" && (
           <div className="space-y-8">
-            {/* Write New Review */}
             <div className="rounded-xl border border-border/50 bg-card/30 backdrop-blur-sm p-8">
               <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
                 <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
@@ -310,38 +382,14 @@ export default function ProfilePage() {
                 </div>
                 Viết đánh giá mới
               </h3>
-              <div className="space-y-6">
-                <div>
-                  <label className="text-sm font-medium mb-3 block">Đánh giá của bạn</label>
-                  <div className="flex gap-2">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <button
-                        key={star}
-                        onClick={() => setNewRating(star)}
-                        className="transition-all hover:scale-110 active:scale-95"
-                      >
-                        <Star
-                          className={`h-10 w-10 ${
-                            star <= newRating ? "fill-yellow-500 text-yellow-500" : "text-muted-foreground/30"
-                          }`}
-                        />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-3 block">Nội dung đánh giá</label>
-                  <Textarea
-                    placeholder="Chia sẻ cảm nhận của bạn về bộ phim..."
-                    value={newReview}
-                    onChange={(e) => setNewReview(e.target.value)}
-                    className="min-h-32 resize-none"
-                  />
-                </div>
-                <Button onClick={handleSubmitReview} size="lg" className="w-full md:w-auto">
-                  Gửi đánh giá
-                </Button>
-              </div>
+              <p className="text-muted-foreground mb-6">
+                Chia sẻ trải nghiệm của bạn về những bộ phim đã xem. Mỗi đánh giá bạn nhận được {POINTS_PER_REVIEW} điểm
+                tích lũy!
+              </p>
+              <Button onClick={() => setIsReviewDialogOpen(true)} size="lg" className="w-full md:w-auto">
+                <Star className="h-4 w-4 mr-2" />
+                Viết đánh giá
+              </Button>
             </div>
 
             {/* Existing Reviews */}
@@ -392,6 +440,105 @@ export default function ProfilePage() {
           </div>
         )}
       </div>
+
+      <Dialog open={isReviewDialogOpen} onOpenChange={setIsReviewDialogOpen}>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle className="text-2xl flex items-center gap-3">
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Star className="h-5 w-5 text-primary" />
+              </div>
+              Viết đánh giá phim
+            </DialogTitle>
+            <DialogDescription>
+              Chia sẻ cảm nhận của bạn về bộ phim. Đánh giá của bạn sẽ giúp người khác có thêm thông tin khi chọn phim!
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-6 py-4">
+            <div>
+              <label className="text-sm font-medium mb-3 block">Chọn phim</label>
+              <Select value={selectedMovieForReview} onValueChange={setSelectedMovieForReview}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Chọn phim để đánh giá" />
+                </SelectTrigger>
+                <SelectContent>
+                  {movies.map((movie) => (
+                    <SelectItem key={movie.id} value={movie.id.toString()}>
+                      {movie.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-3 block">Đánh giá của bạn</label>
+              <div className="flex gap-2 justify-center p-4 bg-muted/50 rounded-lg">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    onClick={() => setNewRating(star)}
+                    className="transition-all hover:scale-110 active:scale-95"
+                  >
+                    <Star
+                      className={`h-12 w-12 ${
+                        star <= newRating ? "fill-yellow-500 text-yellow-500" : "text-muted-foreground/30"
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+              {newRating > 0 && (
+                <p className="text-center text-sm text-muted-foreground mt-2">
+                  {newRating === 5 && "Xuất sắc! ⭐"}
+                  {newRating === 4 && "Rất tốt! 👍"}
+                  {newRating === 3 && "Tốt 👌"}
+                  {newRating === 2 && "Tạm được 😐"}
+                  {newRating === 1 && "Không hay 👎"}
+                </p>
+              )}
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-3 block">Nội dung đánh giá</label>
+              <Textarea
+                placeholder="Chia sẻ cảm nhận của bạn về bộ phim... Diễn xuất, kịch bản, hình ảnh, âm nhạc..."
+                value={newReview}
+                onChange={(e) => setNewReview(e.target.value)}
+                className="min-h-32 resize-none"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsReviewDialogOpen(false)}>
+              Hủy
+            </Button>
+            <Button
+              onClick={handleSubmitReview}
+              disabled={!newReview.trim() || newRating === 0 || !selectedMovieForReview}
+            >
+              <Star className="h-4 w-4 mr-2" />
+              Gửi đánh giá
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
+        <DialogContent className="sm:max-w-[400px]">
+          <div className="flex flex-col items-center text-center py-6">
+            <div className="h-20 w-20 rounded-full bg-green-500/10 flex items-center justify-center mb-6">
+              <Star className="h-10 w-10 text-green-500 fill-green-500" />
+            </div>
+            <DialogTitle className="text-2xl mb-3">Cảm ơn bạn!</DialogTitle>
+            <DialogDescription className="text-base mb-6">
+              Đánh giá của bạn đã được gửi thành công. Bạn nhận được{" "}
+              <span className="font-bold text-primary">{POINTS_PER_REVIEW} điểm</span> tích lũy!
+            </DialogDescription>
+            <Button onClick={() => setIsSuccessDialogOpen(false)} className="w-full">
+              Đóng
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

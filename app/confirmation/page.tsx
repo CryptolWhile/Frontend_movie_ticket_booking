@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Header from "@/components/header"
 import { Button } from "@/components/ui/button"
-import { CheckCircle2, Calendar, Clock, MapPin, Ticket, Download, Mail, Popcorn } from "lucide-react"
+import { CheckCircle2, Calendar, Clock, MapPin, Ticket, Download, Mail, Popcorn, Award } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
@@ -33,6 +33,7 @@ type BookingData = {
   }>
   totalPrice: number
   concessionsTotal: number
+  pointsDiscount?: number // Added pointsDiscount field
   grandTotal: number
   customerInfo: {
     name: string
@@ -77,6 +78,9 @@ export default function ConfirmationPage() {
     const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"]
     return `${days[date.getDay()]}, ${date.getDate()} tháng ${date.getMonth() + 1}, ${date.getFullYear()}`
   }
+
+  const pointsDiscount = bookingDetails.pointsDiscount || 0
+  const hasDiscount = pointsDiscount > 0
 
   return (
     <div className="min-h-screen bg-background">
@@ -205,6 +209,19 @@ export default function ConfirmationPage() {
                 </div>
               )}
 
+              {hasDiscount && (
+                <div className="pt-6 border-t border-border">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Award className="h-4 w-4 text-primary" />
+                    <p className="text-sm text-muted-foreground">Giảm giá điểm tích lũy</p>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-primary font-medium">Điểm đã sử dụng</span>
+                    <span className="text-primary font-semibold">-{pointsDiscount.toLocaleString("vi-VN")}đ</span>
+                  </div>
+                </div>
+              )}
+
               {/* Customer Info */}
               <div className="pt-6 border-t border-border">
                 <p className="text-sm text-muted-foreground mb-3">Thông tin khách hàng</p>
@@ -224,11 +241,25 @@ export default function ConfirmationPage() {
                 </div>
               </div>
 
-              <div className="pt-6 border-t border-border">
+              <div className="pt-6 border-t-2 border-border">
                 <div className="flex justify-between items-center">
                   <span className="text-lg font-semibold">Tổng thanh toán</span>
-                  <span className="text-2xl font-bold">{bookingDetails.grandTotal.toLocaleString("vi-VN")}đ</span>
+                  <div className="text-right">
+                    {hasDiscount && (
+                      <div className="text-sm text-muted-foreground line-through mb-1">
+                        {(bookingDetails.totalPrice + bookingDetails.concessionsTotal).toLocaleString("vi-VN")}đ
+                      </div>
+                    )}
+                    <span className="text-2xl font-bold text-primary">
+                      {bookingDetails.grandTotal.toLocaleString("vi-VN")}đ
+                    </span>
+                  </div>
                 </div>
+                {hasDiscount && (
+                  <p className="text-sm text-muted-foreground text-right mt-2">
+                    Đã tiết kiệm {pointsDiscount.toLocaleString("vi-VN")}đ
+                  </p>
+                )}
               </div>
             </div>
           </div>

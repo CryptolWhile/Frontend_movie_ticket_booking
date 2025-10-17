@@ -49,74 +49,71 @@
   /* === LIGHT MODE: TRẮNG + XANH NAVY ĐẬM === */
 
   /* Màu nền chính */
-  --mau-nen-sang: oklch(0.98 0.01 250);
+  --mau-nen-sang: #f7f9fb;
 
   /* Màu nhấn chính: xanh navy đậm */
-  --mau-nhan-sang: oklch(0.43 0.14 250);
+  --mau-nhan-sang: #263a6b;
 
   /* --- Ánh xạ --- */
   --background: var(--mau-nen-sang);
-  --card: oklch(0.985 0.005 250);
+  --card: #fafbfd;
   --popover: var(--card);
-  --secondary: oklch(0.94 0.015 250);
-  --muted: oklch(0.92 0.015 250);
-  --accent: oklch(0.9 0.03 250);
-  --sidebar: oklch(0.96 0.01 250);
+  --secondary: #eff1f6;
+  --muted: #e8ebf2;
+  --accent: #dce3f8;
+  --sidebar: #f2f4f9;
 
   /* Text và màu chính */
-  --foreground: oklch(0.43 0.14 250);
+  --foreground: #263a6b;
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
   --primary: var(--mau-nhan-sang);
-  --primary-foreground: oklch(0.98 0.01 250);
+  --primary-foreground: #f9f9fb;
   --secondary-foreground: var(--foreground);
-  --muted-foreground: oklch(0.43 0.14 250);
+  --muted-foreground: #263a6b;
   --accent-foreground: var(--foreground);
 
   /* Sidebar */
-  --sidebar-foreground: oklch(0.43 0.14 250);
+  --sidebar-foreground: #263a6b;
   --sidebar-primary: var(--mau-nhan-sang);
-  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent-foreground: var(--mau-nhan-sang);
 
   /* Viền & hiệu ứng */
-  --border: oklch(0.83 0.02 250);
+  --border: #cfd3e0;
   --input: var(--border);
   --ring: var(--mau-nhan-sang);
-  --sidebar-border: oklch(0.9 0.01 250);
+  --sidebar-border: #e2e5ef;
   --sidebar-ring: var(--mau-nhan-sang);
 
   /* Đặc biệt */
-  --destructive: oklch(0.6 0.25 27);
+  --destructive: #d84833;
 
   /* Biểu đồ */
-  --chart-1: oklch(0.45 0.14 250);
-  --chart-2: oklch(0.42 0.13 240);
-  --chart-3: oklch(0.4 0.12 260);
-  --chart-4: oklch(0.65 0.1 160);
-  --chart-5: oklch(0.6 0.1 90);
+  --chart-1: #304a85;
+  --chart-2: #2e447a;
+  --chart-3: #293e89;
+  --chart-4: #5fa47f;
+  --chart-5: #91a655;
 }
-
-
-
 
 .dark {
   /* === DARK MODE: XANH NAVY ĐẬM + CHỮ XANH CYAN SÁNG === */
 
   /* 1. Màu nền chính */
-  --mau-nen-toi: oklch(0.22 0.03 255);
+  --mau-nen-toi: #121a2e;
 
   /* 2. Màu nhấn chính = màu chữ sáng */
-  --mau-nhan-toi: oklch(0.9 0.02 230);
+  --mau-nhan-toi: #c9e8ff;
 
   /* --- Ánh xạ --- */
   --background: var(--mau-nen-toi);
-  --card: oklch(0.22 0.03 255);
+  --card: #121a2e;
   --popover: var(--card);
-  --secondary: oklch(0.28 0.015 255);
-  --muted: oklch(0.3 0.015 255);
+  --secondary: #1e2a40;
+  --muted: #27334b;
   --accent: var(--mau-nen-toi);
-  --sidebar: oklch(0.18 0.02 255);
+  --sidebar: #0f1628;
 
   /* Text và màu chính */
   --foreground: var(--mau-nhan-toi);
@@ -125,7 +122,7 @@
   --primary: var(--mau-nhan-toi);
   --primary-foreground: var(--mau-nen-toi);
   --secondary-foreground: var(--mau-nhan-toi);
-  --muted-foreground: oklch(0.9 0.02 230);
+  --muted-foreground: #c9e8ff;
   --accent-foreground: var(--mau-nhan-toi);
 
   /* Sidebar */
@@ -135,24 +132,22 @@
   --sidebar-accent-foreground: var(--mau-nhan-toi);
 
   /* Viền & hiệu ứng */
-  --border: oklch(0.35 0.02 255);
+  --border: #3a4662;
   --input: var(--border);
   --ring: var(--mau-nhan-toi);
-  --sidebar-border: oklch(0.3 0.02 255);
+  --sidebar-border: #2a3249;
   --sidebar-ring: var(--mau-nhan-toi);
 
   /* Đặc biệt */
-  --destructive: oklch(0.58 0.23 25);
+  --destructive: #c24b2e;
 
   /* Biểu đồ */
-  --chart-1: oklch(0.8 0.08 230);
-  --chart-2: oklch(0.75 0.07 200);
-  --chart-3: oklch(0.7 0.1 260);
-  --chart-4: oklch(0.65 0.08 120);
-  --chart-5: oklch(0.6 0.1 70);
+  --chart-1: #7dcfff;
+  --chart-2: #6cb3ff;
+  --chart-3: #86a5ff;
+  --chart-4: #7ed19b;
+  --chart-5: #a8c46e;
 }
-
-
 
 @layer base {
   * {
@@ -169,6 +164,6 @@
 }
 
 * {
-  -ms-overflow-style: none;  /* IE và Edge */
-  scrollbar-width: none;     /* Firefox */
+  -ms-overflow-style: none; /* IE và Edge */
+  scrollbar-width: none; /* Firefox */
 }

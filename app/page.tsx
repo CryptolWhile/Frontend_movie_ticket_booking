@@ -63,7 +63,7 @@ export default function HomePage() {
                 </Link>
               </Button>
               <Button size="lg" variant="outline" asChild className="text-base bg-transparent">
-                <Link href="/booking">Đặt vé</Link>
+                <Link href="/showtimes">Đặt vé</Link>
               </Button>
             </div>
           </div>
