@@ -58,7 +58,7 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" asChild className="text-base">
                 <Link href="/movies">
-                  Xem phim ngay
+                  Các phim đang chiếu
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>

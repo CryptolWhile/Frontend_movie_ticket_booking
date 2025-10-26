@@ -6,6 +6,7 @@ import Image from "next/image"
 import { Header } from "@/components/header"
 import { getMoviesByShowingStatus, getMovieById } from "@/lib/movies-data"
 import { weekDays, getShowtimesByBranchAndDate } from "@/lib/showtimes-data"
+import { ROOM_TYPE_INFO } from "@/lib/seat-map-utils"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Calendar, Clock, Star, MapPin } from "lucide-react"
@@ -146,13 +147,13 @@ export default function ShowtimesPage() {
                             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
                               {movieShowtimesForDay.map((showtime) => (
                                 <Link key={showtime.id} href={`/booking?movie=${movie.id}`} className="block">
-                                  <Button
-                                    variant="outline"
-                                    className="w-full h-auto p-1.5 "
-                                  >
+                                  <Button variant="outline" className="w-full h-auto p-1.5  bg-transparent">
                                     <div className="flex flex-col items-center">
                                       <span className="font-semibold">{showtime.time}</span>
                                       <span className="text-xs opacity-70">{showtime.room}</span>
+                                      <span className="text-xs opacity-70 text-primary font-medium">
+                                        {ROOM_TYPE_INFO[showtime.roomType].name}
+                                      </span>
                                     </div>
                                   </Button>
                                 </Link>

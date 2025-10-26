@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Printer, Download } from "lucide-react"
+import { getTicketPrices } from "@/lib/pricing-utils"
 
 interface InvoiceData {
   type: "ticket" | "concession" | "both"
@@ -14,6 +15,9 @@ interface InvoiceData {
     showtime: string
     room: string
     seats: string[]
+    adultTickets: number
+    childTickets: number
+    roomType?: string
   }
   items?: {
     name: string
@@ -50,6 +54,9 @@ export default function StaffInvoice() {
           showtime: "19:00 - 10/02/2025",
           room: "A1",
           seats: ["A5", "A6"],
+          adultTickets: 1,
+          childTickets: 1,
+          roomType: "C", // ← đổi loại phòng ở đây để test giá
         },
         items: [
           { name: "Combo 1 (Bắp M + Nước M)", quantity: 2, price: 70000 },
@@ -59,9 +66,9 @@ export default function StaffInvoice() {
           name: "Nguyễn Văn A",
           phone: "0901234567",
         },
-        ticketsTotal: 200000,
+        ticketsTotal: 0, // sẽ được tính tự động ở dưới
         concessionsTotal: 185000,
-        grandTotal: 385000,
+        grandTotal: 0, // sẽ cập nhật động
       })
     }
   }, [])
@@ -77,6 +84,21 @@ export default function StaffInvoice() {
       </div>
     )
   }
+
+  // 👉 Lấy giá vé theo loại phòng
+  const ticketPrices = invoiceData.movie?.roomType
+    ? getTicketPrices(invoiceData.movie.roomType as "A" | "B" | "C" | "D")
+    : { adult: 90000, student: 45000 }
+
+  const adultPrice = ticketPrices.adult
+  const studentPrice = ticketPrices.student
+  const adultTickets = invoiceData.movie?.adultTickets || 0
+  const childTickets = invoiceData.movie?.childTickets || 0
+
+  // 👉 Tính lại tổng tiền vé
+  const calculatedTicketsTotal = adultTickets * adultPrice + childTickets * studentPrice
+  const concessionsTotal = invoiceData.concessionsTotal || 0
+  const grandTotal = calculatedTicketsTotal + concessionsTotal
 
   return (
     <div className="min-h-screen bg-background">
@@ -154,10 +176,16 @@ export default function StaffInvoice() {
                 <p className="mb-1">
                   <span className="font-medium">Phòng:</span> {invoiceData.movie.room}
                 </p>
+                {invoiceData.movie.roomType && (
+                  <p className="mb-1">
+                    <span className="font-medium">Loại phòng:</span> {invoiceData.movie.roomType}
+                  </p>
+                )}
                 <p>
                   <span className="font-medium">Ghế:</span> {invoiceData.movie.seats.join(", ")}
                 </p>
               </div>
+
               <table className="w-full">
                 <thead>
                   <tr className="border-b-2 border-gray-300">
@@ -168,12 +196,26 @@ export default function StaffInvoice() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr className="border-b border-gray-200">
-                    <td className="py-3">Vé xem phim</td>
-                    <td className="text-center py-3">{invoiceData.movie.seats.length}</td>
-                    <td className="text-right py-3">100,000 VNĐ</td>
-                    <td className="text-right py-3 font-medium">{invoiceData.ticketsTotal?.toLocaleString()} VNĐ</td>
-                  </tr>
+                  {adultTickets > 0 && (
+                    <tr className="border-b border-gray-200">
+                      <td className="py-3">Vé xem phim - Người lớn</td>
+                      <td className="text-center py-3">{adultTickets}</td>
+                      <td className="text-right py-3">{adultPrice.toLocaleString()} VNĐ</td>
+                      <td className="text-right py-3 font-medium">
+                        {(adultTickets * adultPrice).toLocaleString()} VNĐ
+                      </td>
+                    </tr>
+                  )}
+                  {childTickets > 0 && (
+                    <tr className="border-b border-gray-200">
+                      <td className="py-3">Vé xem phim - Trẻ em / Sinh viên</td>
+                      <td className="text-center py-3">{childTickets}</td>
+                      <td className="text-right py-3">{studentPrice.toLocaleString()} VNĐ</td>
+                      <td className="text-right py-3 font-medium">
+                        {(childTickets * studentPrice).toLocaleString()} VNĐ
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -210,21 +252,21 @@ export default function StaffInvoice() {
 
           {/* Total */}
           <div className="border-t-2 border-black pt-4">
-            {invoiceData.ticketsTotal && invoiceData.ticketsTotal > 0 && (
+            {calculatedTicketsTotal > 0 && (
               <div className="flex justify-between mb-2">
                 <span className="text-gray-600">Tổng tiền vé:</span>
-                <span className="font-medium">{invoiceData.ticketsTotal.toLocaleString()} VNĐ</span>
+                <span className="font-medium">{calculatedTicketsTotal.toLocaleString()} VNĐ</span>
               </div>
             )}
-            {invoiceData.concessionsTotal && invoiceData.concessionsTotal > 0 && (
+            {concessionsTotal > 0 && (
               <div className="flex justify-between mb-2">
                 <span className="text-gray-600">Tổng tiền đồ ăn:</span>
-                <span className="font-medium">{invoiceData.concessionsTotal.toLocaleString()} VNĐ</span>
+                <span className="font-medium">{concessionsTotal.toLocaleString()} VNĐ</span>
               </div>
             )}
             <div className="flex justify-between text-2xl font-bold mt-4">
               <span>TỔNG CỘNG:</span>
-              <span>{invoiceData.grandTotal.toLocaleString()} VNĐ</span>
+              <span>{grandTotal.toLocaleString()} VNĐ</span>
             </div>
           </div>
 

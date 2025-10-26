@@ -10,10 +10,12 @@ import { useEffect, useState } from "react"
 const IS_LOGGED_IN = true // Đổi thành true để xem UI đã đăng nhập
 
 const MOCK_USER = {
-  id: "1",
-  name: "Nguyễn Văn A",
-  email: "nguyenvana@example.com",
-  avatar: "",
+  name: "Nguyễn Văn Tèo",
+  email: "teoem123@example.com",
+  joinDate: "Tháng 1, 2024",
+  totalBookings: 12,
+  totalReviews: 8,
+  favoriteGenre: "Hành động",
 }
 
 export function Header() {

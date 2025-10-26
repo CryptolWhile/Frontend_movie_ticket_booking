@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { CheckCircle2, Calendar, Clock, MapPin, Ticket, Download, Mail, Popcorn, Award } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { getTicketPrices } from "@/lib/pricing-utils"
 
 type BookingData = {
   bookingId: string
@@ -18,6 +19,7 @@ type BookingData = {
     date: string
     time: string
     room: string
+    roomType: string
   }
   selectedSeats: string[]
   ticketQuantities: {
@@ -33,7 +35,7 @@ type BookingData = {
   }>
   totalPrice: number
   concessionsTotal: number
-  pointsDiscount?: number // Added pointsDiscount field
+  pointsDiscount?: number
   grandTotal: number
   customerInfo: {
     name: string
@@ -78,6 +80,10 @@ export default function ConfirmationPage() {
     const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"]
     return `${days[date.getDay()]}, ${date.getDate()} tháng ${date.getMonth() + 1}, ${date.getFullYear()}`
   }
+
+  const ticketPrices = getTicketPrices(bookingDetails.selectedShowtime.roomType as "A" | "B" | "C" | "D")
+  const adultPrice = ticketPrices.adult
+  const studentPrice = ticketPrices.student
 
   const pointsDiscount = bookingDetails.pointsDiscount || 0
   const hasDiscount = pointsDiscount > 0
@@ -165,7 +171,7 @@ export default function ConfirmationPage() {
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Người lớn x {bookingDetails.ticketQuantities.adult}</span>
                       <span className="font-medium">
-                        {(bookingDetails.ticketQuantities.adult * 90000).toLocaleString("vi-VN")}đ
+                        {(bookingDetails.ticketQuantities.adult * adultPrice).toLocaleString("vi-VN")}đ
                       </span>
                     </div>
                   )}
@@ -175,7 +181,7 @@ export default function ConfirmationPage() {
                         Trẻ em/Sinh viên x {bookingDetails.ticketQuantities.student}
                       </span>
                       <span className="font-medium">
-                        {(bookingDetails.ticketQuantities.student * 45000).toLocaleString("vi-VN")}đ
+                        {(bookingDetails.ticketQuantities.student * studentPrice).toLocaleString("vi-VN")}đ
                       </span>
                     </div>
                   )}

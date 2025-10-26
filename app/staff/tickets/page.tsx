@@ -8,8 +8,12 @@ import { Label } from "@/components/ui/label"
 import { movies, type Movie } from "@/lib/movies-data"
 import { type Showtime, getShowtimesByBranchAndDate, weekDays } from "@/lib/showtimes-data"
 import { concessions } from "@/lib/concessions-data"
+import { getBookedSeats } from "@/lib/seat-bookings-data"
 import { MapPin, Calendar, Clock, Users, ShoppingBag, Check, ChevronRight, ChevronLeft } from "lucide-react"
 import Image from "next/image"
+import { getTicketPrices } from "@/lib/pricing-utils"
+import type { RoomType } from "@/lib/seat-map-utils"
+import SeatMap from "@/components/seat-map"
 
 type Step = "branch" | "movie" | "showtime" | "tickets" | "seats" | "customer" | "concessions" | "review"
 
@@ -25,28 +29,20 @@ export default function StaffTicketSales() {
   const [customerInfo, setCustomerInfo] = useState({ name: "", phone: "", email: "" })
   const [selectedConcessions, setSelectedConcessions] = useState<{ id: string; quantity: number }[]>([])
 
-  const ADULT_TICKET_PRICE = 90000
-  const CHILD_TICKET_PRICE = 45000
+  const ticketPrices = selectedShowtime
+    ? getTicketPrices(selectedShowtime.roomType as RoomType)
+    : { adult: 90000, student: 45000 }
+  const ADULT_TICKET_PRICE = ticketPrices.adult
+  const CHILD_TICKET_PRICE = ticketPrices.student
+
   const rows = ["A", "B", "C", "D", "E"]
   const seatsPerRow = 8
 
-  // Generate seat map
-  const generateSeats = () => {
-    const bookedSeats = ["A3", "A4", "B5", "C2", "C3", "D6", "E4", "E5"]
-    return rows.map((row) =>
-      Array.from({ length: seatsPerRow }, (_, i) => {
-        const seatNumber = `${row}${i + 1}`
-        return {
-          id: seatNumber,
-          isBooked: bookedSeats.includes(seatNumber),
-        }
-      }),
-    )
-  }
-
-  const seatMap = generateSeats()
+  const occupiedSeats = selectedShowtime ? getBookedSeats(selectedShowtime.id) : []
 
   const toggleSeat = (seatId: string) => {
+    if (occupiedSeats.includes(seatId)) return
+
     const totalTickets = adultTickets + childTickets
     if (selectedSeats.includes(seatId)) {
       setSelectedSeats((prev) => prev.filter((s) => s !== seatId))
@@ -89,6 +85,7 @@ export default function StaffTicketSales() {
         seats: selectedSeats,
         adultTickets,
         childTickets,
+        roomType: selectedShowtime?.roomType || "B",
       },
       items: selectedConcessions.map((item) => {
         const concession = concessions.find((c) => c.id === item.id)
@@ -113,7 +110,6 @@ export default function StaffTicketSales() {
   return (
     <>
       <StaffHeader />
-      {/* CHANGE> Using semantic bg-background instead of bg-black */}
       <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8">
           <div className="flex gap-8">
@@ -259,9 +255,10 @@ export default function StaffTicketSales() {
                             <Clock className="h-4 w-4 text-muted-foreground" />
                             <span className="text-lg font-bold text-foreground">{showtime.time}</span>
                           </div>
-                          <div className="text-sm text-muted-foreground">
-                            Phòng {showtime.room} • {showtime.availableSeats} chỗ
+                          <div className="text-sm text-muted-foreground mb-2">
+                            Phòng {showtime.room} ({showtime.roomType})
                           </div>
+                          <div className="text-sm text-muted-foreground">{showtime.availableSeats} chỗ</div>
                         </button>
                       ))}
                   </div>
@@ -378,7 +375,7 @@ export default function StaffTicketSales() {
                 </div>
               )}
 
-              {currentStep === "seats" && (
+              {currentStep === "seats" && selectedShowtime && (
                 <div className="space-y-6">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
@@ -399,51 +396,13 @@ export default function StaffTicketSales() {
                     </Button>
                   </div>
 
-                  {/* Screen */}
-                  <div className="mb-8">
-                    <div className="h-2 bg-gradient-to-b from-primary/50 to-transparent rounded-t-full mb-2" />
-                    <p className="text-center text-muted-foreground text-sm">Màn hình</p>
-                  </div>
-
-                  {/* Seat Map */}
-                  <div className="flex flex-col items-center gap-2">
-                    {seatMap.map((row, rowIndex) => (
-                      <div key={rowIndex} className="flex gap-2">
-                        {row.map((seat) => (
-                          <button
-                            key={seat.id}
-                            onClick={() => !seat.isBooked && toggleSeat(seat.id)}
-                            disabled={seat.isBooked}
-                            className={`h-10 w-10 rounded-lg text-xs font-medium transition-all ${
-                              seat.isBooked
-                                ? "bg-accent/50 text-muted-foreground cursor-not-allowed"
-                                : selectedSeats.includes(seat.id)
-                                  ? "bg-primary text-primary-foreground"
-                                  : "bg-accent text-foreground hover:bg-accent/80"
-                            }`}
-                          >
-                            {seat.id}
-                          </button>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Legend */}
-                  <div className="flex justify-center gap-6 mt-6">
-                    <div className="flex items-center gap-2">
-                      <div className="h-6 w-6 rounded bg-accent" />
-                      <span className="text-sm text-muted-foreground">Trống</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="h-6 w-6 rounded bg-primary" />
-                      <span className="text-sm text-muted-foreground">Đã chọn</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="h-6 w-6 rounded bg-accent/50" />
-                      <span className="text-sm text-muted-foreground">Đã đặt</span>
-                    </div>
-                  </div>
+                  <SeatMap
+                    roomType={selectedShowtime.roomType as RoomType}
+                    occupiedSeats={occupiedSeats}
+                    selectedSeats={selectedSeats}
+                    onSeatClick={toggleSeat}
+                    disabled={false}
+                  />
 
                   <Button
                     onClick={() => setCurrentStep("customer")}
@@ -654,6 +613,10 @@ export default function StaffTicketSales() {
                           </span>
                         </p>
                         <p>
+                          <span className="text-muted-foreground">Loại phòng:</span>{" "}
+                          <span className="text-foreground">{selectedShowtime.roomType}</span>
+                        </p>
+                        <p>
                           <span className="text-muted-foreground">Vé người lớn:</span>{" "}
                           <span className="text-foreground">
                             {adultTickets} x {ADULT_TICKET_PRICE.toLocaleString()} VNĐ
@@ -753,7 +716,7 @@ export default function StaffTicketSales() {
                     <div className="flex items-center gap-3 text-muted-foreground">
                       <Clock className="h-5 w-5 text-muted-foreground" />
                       <span>
-                        {selectedShowtime.time} - Phòng {selectedShowtime.room}
+                        {selectedShowtime.time} - Phòng {selectedShowtime.room} ({selectedShowtime.roomType})
                       </span>
                     </div>
                   )}

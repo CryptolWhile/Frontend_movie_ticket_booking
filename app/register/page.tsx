@@ -56,7 +56,7 @@ export default function RegisterPage() {
                   <Input
                     id="name"
                     type="text"
-                    placeholder="Nguyễn Văn A"
+                    placeholder="Tên của bạn"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="pl-10 h-11"

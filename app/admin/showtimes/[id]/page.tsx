@@ -1,58 +1,26 @@
 "use client"
 
 import { use } from "react"
-import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { ArrowLeft, Calendar, Clock, MapPin, DollarSign } from "lucide-react"
+import { ArrowLeft, Calendar, Clock, MapPin, DollarSign, Zap, Glasses } from "lucide-react"
 import { showtimes } from "@/lib/showtimes-data"
 import { movies } from "@/lib/movies-data"
+import { SeatMap } from "@/components/seat-map"
+import { ROOM_TYPE_INFO } from "@/lib/seat-map-utils"
+import { getBookedSeats } from "@/lib/seat-bookings-data"
 import Link from "next/link"
-
-const generateSeatMap = (availableSeats: number) => {
-  const rows = ["A", "B", "C", "D", "E"]
-  const seatsPerRow = 8
-  const totalSeats = 40
-  const bookedSeats = totalSeats - availableSeats
-
-  const seats: { id: string; row: string; number: number; status: "available" | "booked" }[] = []
-
-  let bookedCount = 0
-  for (let i = 0; i < rows.length; i++) {
-    for (let j = 1; j <= seatsPerRow; j++) {
-      const seatId = `${rows[i]}${j}`
-      // Randomly book seats based on available seats
-      const isBooked = bookedCount < bookedSeats && Math.random() > 0.5
-      if (isBooked) bookedCount++
-
-      seats.push({
-        id: seatId,
-        row: rows[i],
-        number: j,
-        status: isBooked ? "booked" : "available",
-      })
-    }
-  }
-
-  // Ensure exact number of booked seats
-  while (bookedCount < bookedSeats) {
-    const randomSeat = seats[Math.floor(Math.random() * seats.length)]
-    if (randomSeat.status === "available") {
-      randomSeat.status = "booked"
-      bookedCount++
-    }
-  }
-
-  return seats
-}
 
 export default function ShowtimeDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const showtime = showtimes.find((s) => s.id === id)
   const movie = showtime ? movies.find((m) => m.id === showtime.movieId) : null
 
-  const [seats] = useState(() => (showtime ? generateSeatMap(showtime.availableSeats) : []))
+  const roomTypeInfo = showtime ? ROOM_TYPE_INFO[showtime.roomType] : null
+  const totalSeats = roomTypeInfo?.totalSeats || 40
 
-  if (!showtime || !movie) {
+  const occupiedSeats = showtime ? getBookedSeats(showtime.id) : []
+
+  if (!showtime || !movie || !roomTypeInfo) {
     return (
       <div className="p-8">
         <div className="text-center">
@@ -68,9 +36,19 @@ export default function ShowtimeDetailsPage({ params }: { params: Promise<{ id: 
     )
   }
 
-  const totalSeats = 40 // Updated from 50 to 40
-  const bookedSeats = totalSeats - showtime.availableSeats
+  const bookedSeats = occupiedSeats.length
   const revenue = bookedSeats * 100000 // 100,000 VNĐ per ticket
+
+  const getRoomTypeIcon = () => {
+    switch (showtime.roomType) {
+      case "C":
+        return <Zap className="h-4 w-4" />
+      case "D":
+        return <Glasses className="h-4 w-4" />
+      default:
+        return null
+    }
+  }
 
   return (
     <div className="p-8">
@@ -112,6 +90,14 @@ export default function ShowtimeDetailsPage({ params }: { params: Promise<{ id: 
                 </span>
               </div>
             </div>
+
+            <div className="mt-4 p-3 bg-primary/10 rounded-lg border border-primary/20">
+              <div className="flex items-center gap-2 mb-1">
+                {getRoomTypeIcon()}
+                <span className="text-sm font-semibold text-primary">{roomTypeInfo.name}</span>
+              </div>
+              <p className="text-xs text-muted-foreground">{roomTypeInfo.description}</p>
+            </div>
           </div>
 
           {/* Statistics */}
@@ -127,7 +113,7 @@ export default function ShowtimeDetailsPage({ params }: { params: Promise<{ id: 
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Còn trống</span>
-                <span className="font-semibold text-green-500">{showtime.availableSeats}</span>
+                <span className="font-semibold text-green-500">{totalSeats - bookedSeats}</span>
               </div>
             </div>
 
@@ -147,55 +133,7 @@ export default function ShowtimeDetailsPage({ params }: { params: Promise<{ id: 
           <div className="border border-border/50 rounded-lg p-6 bg-card/50 backdrop-blur-sm">
             <h3 className="text-xl font-semibold mb-4">Sơ đồ chỗ ngồi</h3>
 
-            {/* Screen */}
-            <div className="mb-8">
-              <div className="bg-gradient-to-b from-primary/20 to-transparent border border-primary/30 rounded-lg py-2 text-center">
-                <span className="text-sm font-semibold text-primary">MÀN HÌNH</span>
-              </div>
-            </div>
-
-            {/* Seat Grid - Updated to 5 rows x 8 seats layout */}
-            <div className="flex justify-center mb-6">
-              <div className="inline-block">
-                {["A", "B", "C", "D", "E"].map((row) => (
-                  <div key={row} className="flex items-center gap-2 mb-2">
-                    <span className="w-6 text-sm font-semibold text-muted-foreground text-center">{row}</span>
-                    <div className="flex gap-2">
-                      {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => {
-                        const seat = seats.find((s) => s.row === row && s.number === num)
-                        const isBooked = seat?.status === "booked"
-
-                        return (
-                          <div
-                            key={`${row}${num}`}
-                            className={`w-10 h-10 rounded-lg border-2 flex items-center justify-center text-xs font-semibold transition-colors ${
-                              isBooked
-                                ? "bg-red-500/20 border-red-500/50 text-red-500 cursor-not-allowed"
-                                : "bg-green-500/20 border-green-500/50 text-green-500 hover:bg-green-500/30 cursor-pointer"
-                            }`}
-                            title={`${row}${num} - ${isBooked ? "Đã đặt" : "Còn trống"}`}
-                          >
-                            {num}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Legend */}
-            <div className="flex items-center justify-center gap-6 pt-6 border-t border-border/50">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded border-2 bg-green-500/20 border-green-500/50" />
-                <span className="text-sm text-muted-foreground">Còn trống</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded border-2 bg-red-500/20 border-red-500/50" />
-                <span className="text-sm text-muted-foreground">Đã đặt</span>
-              </div>
-            </div>
+            <SeatMap roomType={showtime.roomType} occupiedSeats={occupiedSeats} disabled={true} showLegend={true} />
           </div>
         </div>
       </div>
