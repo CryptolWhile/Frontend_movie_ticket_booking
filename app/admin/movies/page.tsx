@@ -4,9 +4,10 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Plus, Search, Pencil, Trash2 } from "lucide-react"
+import { Plus, Search, Pencil, Trash2, Eye } from "lucide-react"
 import { movies as initialMovies, type Movie } from "@/lib/movies-data"
 import { MovieDialog } from "@/components/admin/movie-dialog"
+import Link from "next/link"
 
 export default function MoviesManagementPage() {
   const [movies, setMovies] = useState<Movie[]>(initialMovies)
@@ -132,6 +133,11 @@ export default function MoviesManagementPage() {
                   </td>
                   <td className="p-4">
                     <div className="flex items-center justify-end gap-2">
+                      <Button variant="ghost" size="sm" asChild>
+                        <Link href={`/admin/movies/${movie.id}`}>
+                          <Eye className="h-4 w-4" />
+                        </Link>
+                      </Button>
                       <Button variant="ghost" size="sm" onClick={() => openEditDialog(movie)}>
                         <Pencil className="h-4 w-4" />
                       </Button>

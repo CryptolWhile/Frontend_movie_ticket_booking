@@ -233,7 +233,7 @@ export default function ConfirmationPage() {
                 <p className="text-sm text-muted-foreground mb-3">Thông tin khách hàng</p>
                 <div className="space-y-2">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Họ tên</span>
+                    <span className="text-muted-foreground">Họ và tên</span>
                     <span className="font-medium">{bookingDetails.customerInfo.name}</span>
                   </div>
                   <div className="flex justify-between">

@@ -46,8 +46,7 @@ export function BookingForm({ movie }: { movie: Movie }) {
     student: 0,
   })
   const [customerInfo, setCustomerInfo] = useState({
-    firstName: "",
-    lastName: "",
+    fullName: "",
     email: "",
     phone: "",
   })
@@ -124,7 +123,7 @@ export function BookingForm({ movie }: { movie: Movie }) {
       pointsDiscount,
       grandTotal,
       customerInfo: {
-        name: `${customerInfo.firstName} ${customerInfo.lastName}`,
+        name: customerInfo.fullName,
         email: customerInfo.email,
         phone: customerInfo.phone,
       },
@@ -477,22 +476,13 @@ export function BookingForm({ movie }: { movie: Movie }) {
             <p className="text-muted-foreground text-center py-8">Vui lòng chọn đủ {totalTickets} ghế ngồi trước</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="firstName">Họ</Label>
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="fullName">Họ và Tên</Label>
                 <Input
-                  id="firstName"
-                  placeholder="Nguyễn"
-                  value={customerInfo.firstName}
-                  onChange={(e) => setCustomerInfo({ ...customerInfo, firstName: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="lastName">Tên</Label>
-                <Input
-                  id="lastName"
-                  placeholder="Văn A"
-                  value={customerInfo.lastName}
-                  onChange={(e) => setCustomerInfo({ ...customerInfo, lastName: e.target.value })}
+                  id="fullName"
+                  placeholder="Nhập tên của bạn"
+                  value={customerInfo.fullName}
+                  onChange={(e) => setCustomerInfo({ ...customerInfo, fullName: e.target.value })}
                 />
               </div>
               <div className="space-y-2">

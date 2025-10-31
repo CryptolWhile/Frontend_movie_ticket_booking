@@ -10,6 +10,8 @@ import { movies } from "@/lib/movies-data"
 import { ShowtimeDialog } from "@/components/admin/showtime-dialog"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { getAvailableSeatsCount } from "@/lib/seat-bookings-data"
+import { ROOM_TYPE_INFO } from "@/lib/seat-map-utils"
 
 export default function ShowtimesManagementPage() {
   const router = useRouter()
@@ -129,6 +131,9 @@ export default function ShowtimesManagementPage() {
             <tbody className="divide-y divide-border/30">
               {filteredShowtimes.map((showtime) => {
                 const movie = movies.find((m) => m.id === showtime.movieId)
+                const roomInfo = ROOM_TYPE_INFO[showtime.roomType]
+                const totalSeats = roomInfo?.totalSeats || 40
+                const availableSeats = getAvailableSeatsCount(showtime.id, totalSeats)
                 return (
                   <tr
                     key={showtime.id}
@@ -168,20 +173,19 @@ export default function ShowtimesManagementPage() {
                       <Badge variant={showtime.branch === "HCM" ? "default" : "secondary"}>{showtime.branch}</Badge>
                     </td>
                     <td className="p-4">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-3">
                         <div
                           className={`w-2 h-2 rounded-full ${
-                            showtime.availableSeats > 20
-                              ? "bg-green-500"
-                              : showtime.availableSeats > 10
-                                ? "bg-yellow-500"
-                                : "bg-red-500"
+                            availableSeats > 20 ? "bg-green-500" : availableSeats > 10 ? "bg-yellow-500" : "bg-red-500"
                           }`}
                         />
-                        <span className="font-semibold">{showtime.availableSeats}</span>
-                        <span className="text-muted-foreground text-sm">/ 40</span>
+                        <div className="w-14 text-right tabular-nums">
+                          <span className="font-semibold">{availableSeats}</span>
+                          <span className="text-muted-foreground text-sm">/{totalSeats}</span>
+                        </div>
                       </div>
                     </td>
+
                     <td className="p-4">
                       <div className="flex items-center justify-end gap-2">
                         <Button variant="ghost" size="sm" asChild>

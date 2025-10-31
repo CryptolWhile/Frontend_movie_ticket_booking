@@ -44,7 +44,7 @@ export function SeatMap({
 
       {/* Screen */}
       <div className="text-center">
-        <div className="inline-block px-12 py-2 bg-muted rounded-t-full border-t-2 border-x-2 border-border">
+        <div className="inline-block px-50 py-2 bg-muted rounded-t-full border-t-2 border-x-2 border-border">
           <span className="text-sm font-medium text-muted-foreground">Màn hình</span>
         </div>
       </div>
