@@ -1,43 +1,23 @@
+"use client"
+
+import { useEffect, useState } from "react"
 import { Film, Calendar, Star, Users, TrendingUp } from "lucide-react"
 
 export default function AdminDashboard() {
-  const stats = [
-    {
-      name: "Tổng số phim",
-      value: "24",
-      change: "+3 tuần này",
-      icon: Film,
-      trend: "up",
-    },
-    {
-      name: "Xuất chiếu hôm nay",
-      value: "48",
-      change: "12 rạp",
-      icon: Calendar,
-      trend: "neutral",
-    },
-    {
-      name: "Đánh giá mới",
-      value: "156",
-      change: "+12% so với tuần trước",
-      icon: Star,
-      trend: "up",
-    },
-    {
-      name: "Vé đã bán",
-      value: "2,847",
-      change: "+18% so với tuần trước",
-      icon: Users,
-      trend: "up",
-    },
-  ]
+  const [stats, setStats] = useState<any[]>([])
+  const [recentMovies, setRecentMovies] = useState<any[]>([])
 
-  const recentMovies = [
-    { title: "Godzilla: King of the Monsters", screenings: 12, revenue: "45,000,000 VNĐ", rating: 8.8 },
-    { title: "Doraemon: Nobita and the Space Heroes", screenings: 10, revenue: "38,500,000 VNĐ", rating: 8.7 },
-    { title: "Doraemon: Nobita's Great Adventure in the Antarctic Kachi Kochi", screenings: 8, revenue: "32,000,000 VNĐ", rating: 8.9 },
-    { title: "Tôi thấy hoa vàng trên cỏ xanh", screenings: 6, revenue: "28,000,000 VNĐ", rating: 8.6 },
-  ]
+  useEffect(() => {
+    // load stats
+    fetch("http://localhost:8000/admin/dashboard/admin_stats.php")
+      .then(res => res.json())
+      .then(data => setStats(data))
+
+    // load top movies
+    fetch("http://localhost:8000/admin/dashboard/admin_top_movies.php")
+      .then(res => res.json())
+      .then(data => setRecentMovies(data))
+  }, [])
 
   return (
     <div className="p-8">
@@ -49,8 +29,13 @@ export default function AdminDashboard() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {stats.map((stat) => {
-          const Icon = stat.icon
+        {stats.map((stat: any) => {
+          const IconComponent =
+            stat.icon === "Film"    ? Film :
+            stat.icon === "Calendar"? Calendar :
+            stat.icon === "Star"    ? Star :
+            Users
+
           return (
             <div
               key={stat.name}
@@ -58,7 +43,7 @@ export default function AdminDashboard() {
             >
               <div className="flex items-center justify-between mb-4">
                 <div className="p-2 rounded-lg bg-primary/10">
-                  <Icon className="h-5 w-5 text-primary" />
+                  <IconComponent className="h-5 w-5 text-primary" />
                 </div>
                 {stat.trend === "up" && <TrendingUp className="h-4 w-4 text-green-500" />}
               </div>
@@ -80,7 +65,7 @@ export default function AdminDashboard() {
         </div>
         <div className="p-6">
           <div className="space-y-4">
-            {recentMovies.map((movie, index) => (
+            {recentMovies.map((movie: any, index: number) => (
               <div
                 key={movie.title}
                 className="flex items-center justify-between p-4 rounded-lg border border-border/30 hover:border-border/60 transition-colors"

@@ -1,66 +1,124 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import StaffHeader from "@/components/staff-header"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { concessions } from "@/lib/concessions-data"
 import { ShoppingBag, Check, Plus, Minus } from "lucide-react"
 
 export default function StaffConcessionsSales() {
-  const [selectedItems, setSelectedItems] = useState<{ id: string; quantity: number }[]>([])
+  const [concessions, setConcessions] = useState<any[]>([])
+  const [selectedItems, setSelectedItems] = useState<{ snack_id: string; quantity: number }[]>([])
   const [customerInfo, setCustomerInfo] = useState({ name: "", phone: "" })
   const [showCustomerForm, setShowCustomerForm] = useState(false)
+  const [loading, setLoading] = useState(true)
 
-  const updateQuantity = (id: string, quantity: number) => {
+  // Fetch concessions từ API
+  useEffect(() => {
+    fetch("http://localhost:8000/staff/concessions/get_concessions.php")
+      .then((res) => res.json())
+      .then((data) => setConcessions(data?.data ?? []))
+      .catch((err) => {
+        console.error("Error fetching concessions:", err)
+        setConcessions([])
+      })
+      .finally(() => setLoading(false))
+  }, [])
+
+  const updateQuantity = (snack_id: string, quantity: number) => {
     if (quantity === 0) {
-      setSelectedItems((prev) => prev.filter((item) => item.id !== id))
+      setSelectedItems((prev) => prev.filter((item) => item.snack_id !== snack_id))
     } else {
       setSelectedItems((prev) => {
-        const existing = prev.find((item) => item.id === id)
+        const existing = prev.find((item) => item.snack_id === snack_id)
         if (existing) {
-          return prev.map((item) => (item.id === id ? { ...item, quantity } : item))
+          return prev.map((item) => (item.snack_id === snack_id ? { ...item, quantity } : item))
         }
-        return [...prev, { id, quantity }]
+        return [...prev, { snack_id, quantity }]
       })
     }
   }
 
-  const getQuantity = (id: string) => {
-    return selectedItems.find((item) => item.id === id)?.quantity || 0
-  }
+  const getQuantity = (snack_id: string) => selectedItems.find((item) => item.snack_id === snack_id)?.quantity || 0
 
   const total = selectedItems.reduce((sum, item) => {
-    const concession = concessions.find((c) => c.id === item.id)
+    const concession = concessions.find((c) => c.snack_id === item.snack_id)
     return sum + (concession?.price || 0) * item.quantity
   }, 0)
 
-  const handleComplete = () => {
-    const invoiceData = {
-      type: "concession",
-      invoiceNumber: `INV-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}`,
-      date: new Date().toLocaleString("vi-VN"),
+  const handleComplete = async () => {
+    // 1. Chuẩn bị dữ liệu gửi về Backend (Chỉ cần ID và số lượng)
+    const backendPayload = {
+      grandTotal: total,
       items: selectedItems.map((item) => {
-        const concession = concessions.find((c) => c.id === item.id)
+        const concession = concessions.find((c) => c.snack_id === item.snack_id)
         return {
-          name: concession?.name || "",
+          snack_id: item.snack_id,
           quantity: item.quantity,
-          price: concession?.price || 0,
+          price: concession?.price ?? 0,
         }
       }),
-      customer: customerInfo.name ? customerInfo : undefined,
-      concessionsTotal: total,
-      grandTotal: total,
+      // Nếu backend hỗ trợ lưu khách hàng thì thêm vào đây
     }
 
-    sessionStorage.setItem("invoiceData", JSON.stringify(invoiceData))
-    window.location.href = "/staff/invoice"
+    try {
+      // 2. Gọi API tạo đơn hàng
+      const response = await fetch(
+        "http://localhost:8000/staff/concessions/create_concession_invoice.php",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(backendPayload),
+        }
+      )
+      const result = await response.json()
+
+      if (result.status) {
+        // 3. TẠO DỮ LIỆU HIỂN THỊ CHO TRANG INVOICE
+        // Phải đúng cấu trúc Interface InvoiceData bên trang StaffInvoice
+        const invoiceDisplayData = {
+          type: "concession", // Đánh dấu là chỉ bán đồ ăn
+          invoiceNumber: `INV-FS-${result.order_id}`, // Dùng ID thật từ DB
+          date: new Date().toLocaleString("vi-VN"),
+          branch: "Hồ Chí Minh", // Hoặc lấy từ state nếu có
+          // Không có thông tin phim
+          movie: null, 
+          // Map thông tin chi tiết đồ ăn (bao gồm tên) để hiển thị
+          items: selectedItems.map((item) => {
+            const concession = concessions.find((c) => c.snack_id === item.snack_id)
+            return {
+              name: concession?.name || "Sản phẩm", // Cần tên để in hóa đơn
+              quantity: item.quantity,
+              price: concession?.price || 0
+            }
+          }),
+          customer: customerInfo.name ? customerInfo : null,
+          ticketsTotal: 0,
+          concessionsTotal: total,
+          grandTotal: total,
+        }
+
+        // 4. LƯU VÀO SESSION STORAGE (Quan trọng nhất)
+        sessionStorage.setItem("invoiceData", JSON.stringify(invoiceDisplayData))
+        
+        // 5. Chuyển trang
+        window.location.href = "/staff/invoice"
+      } else {
+        alert("Lỗi tạo hóa đơn: " + (result.message || "Không xác định"))
+      }
+    } catch (err) {
+      console.error("Error creating invoice:", err)
+      alert("Lỗi kết nối đến máy chủ")
+    }
   }
 
   const popcornItems = concessions.filter((c) => c.category === "popcorn")
   const drinkItems = concessions.filter((c) => c.category === "drink")
   const comboItems = concessions.filter((c) => c.category === "combo")
+
+  if (loading)
+    return <div className="p-10 text-center text-lg">Đang tải dữ liệu...</div>
 
   return (
     <>
@@ -83,10 +141,10 @@ export default function StaffConcessionsSales() {
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {popcornItems.map((item) => {
-                    const quantity = getQuantity(item.id)
+                    const quantity = getQuantity(item.snack_id)
                     return (
                       <div
-                        key={item.id}
+                        key={`popcorn-${item.snack_id}`}
                         className="rounded-xl border border-border bg-card backdrop-blur-sm p-6 hover:bg-accent transition-all"
                       >
                         <div className="flex items-start justify-between mb-4">
@@ -98,7 +156,7 @@ export default function StaffConcessionsSales() {
                         </div>
                         <div className="flex items-center gap-3">
                           <Button
-                            onClick={() => updateQuantity(item.id, Math.max(0, quantity - 1))}
+                            onClick={() => updateQuantity(item.snack_id, Math.max(0, quantity - 1))}
                             variant="outline"
                             size="lg"
                             className="h-12 w-12 p-0 bg-primary text-primary-foreground hover:bg-primary/90"
@@ -109,7 +167,7 @@ export default function StaffConcessionsSales() {
                             <span className="text-2xl font-bold text-foreground">{quantity}</span>
                           </div>
                           <Button
-                            onClick={() => updateQuantity(item.id, quantity + 1)}
+                            onClick={() => updateQuantity(item.snack_id, quantity + 1)}
                             variant="outline"
                             size="lg"
                             className="h-12 w-12 p-0 bg-primary text-primary-foreground hover:bg-primary/90"
@@ -131,10 +189,10 @@ export default function StaffConcessionsSales() {
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {drinkItems.map((item) => {
-                    const quantity = getQuantity(item.id)
+                    const quantity = getQuantity(item.snack_id)
                     return (
                       <div
-                        key={item.id}
+                        key={`drink-${item.snack_id}`}
                         className="rounded-xl border border-border bg-card backdrop-blur-sm p-6 hover:bg-accent transition-all"
                       >
                         <div className="flex items-start justify-between mb-4">
@@ -146,7 +204,7 @@ export default function StaffConcessionsSales() {
                         </div>
                         <div className="flex items-center gap-3">
                           <Button
-                            onClick={() => updateQuantity(item.id, Math.max(0, quantity - 1))}
+                            onClick={() => updateQuantity(item.snack_id, Math.max(0, quantity - 1))}
                             variant="outline"
                             size="lg"
                             className="h-12 w-12 p-0 bg-primary text-primary-foreground hover:bg-primary/90"
@@ -157,7 +215,7 @@ export default function StaffConcessionsSales() {
                             <span className="text-2xl font-bold text-foreground">{quantity}</span>
                           </div>
                           <Button
-                            onClick={() => updateQuantity(item.id, quantity + 1)}
+                            onClick={() => updateQuantity(item.snack_id, quantity + 1)}
                             variant="outline"
                             size="lg"
                             className="h-12 w-12 p-0 bg-primary text-primary-foreground hover:bg-primary/90"
@@ -179,10 +237,10 @@ export default function StaffConcessionsSales() {
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {comboItems.map((item) => {
-                    const quantity = getQuantity(item.id)
+                    const quantity = getQuantity(item.snack_id)
                     return (
                       <div
-                        key={item.id}
+                        key={`combo-${item.snack_id}`}
                         className="rounded-xl border border-border bg-gradient-to-br from-green-500/10 to-transparent backdrop-blur-sm p-6 hover:from-green-500/20 transition-all"
                       >
                         <div className="flex items-start justify-between mb-4">
@@ -197,7 +255,7 @@ export default function StaffConcessionsSales() {
                         </div>
                         <div className="flex items-center gap-3">
                           <Button
-                            onClick={() => updateQuantity(item.id, Math.max(0, quantity - 1))}
+                            onClick={() => updateQuantity(item.snack_id, Math.max(0, quantity - 1))}
                             variant="outline"
                             size="lg"
                             className="h-12 w-12 p-0 bg-primary text-primary-foreground hover:bg-primary/90"
@@ -208,7 +266,7 @@ export default function StaffConcessionsSales() {
                             <span className="text-2xl font-bold text-foreground">{quantity}</span>
                           </div>
                           <Button
-                            onClick={() => updateQuantity(item.id, quantity + 1)}
+                            onClick={() => updateQuantity(item.snack_id, quantity + 1)}
                             variant="outline"
                             size="lg"
                             className="h-12 w-12 p-0 bg-primary text-primary-foreground hover:bg-primary/90"
@@ -282,11 +340,11 @@ export default function StaffConcessionsSales() {
                   <>
                     <div className="space-y-3 mb-6 max-h-96 overflow-y-auto">
                       {selectedItems.map((item) => {
-                        const concession = concessions.find((c) => c.id === item.id)
+                        const concession = concessions.find((c) => c.snack_id === item.snack_id)
                         if (!concession) return null
                         return (
                           <div
-                            key={item.id}
+                            key={`summary-${item.snack_id}`}
                             className="flex justify-between items-start text-muted-foreground pb-3 border-b border-border"
                           >
                             <div className="flex-1">

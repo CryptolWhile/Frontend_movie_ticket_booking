@@ -1,19 +1,29 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Header } from "@/components/header"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Clock, Star, Search, Filter } from "lucide-react"
 import Link from "next/link"
-import { movies, getAllGenres } from "@/lib/movies-data"
 
 export default function MoviesPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedGenre, setSelectedGenre] = useState("Tất cả")
+  const [genres, setGenres] = useState<string[]>(["Tất cả"])
+  const [movies, setMovies] = useState<any[]>([])
 
-  const genres = ["Tất cả", ...getAllGenres()]
+  useEffect(() => {
+    fetch("http://localhost:8000/user/movies/movies_list.php")
+      .then(res => res.json())
+      .then(data => setMovies(data))
+
+    fetch("http://localhost:8000/user/movies/genres_list.php")
+      .then(res => res.json())
+      .then(data => setGenres(["Tất cả", ...data]))
+  }, [])
+
 
   const filteredMovies = movies.filter((movie) => {
     const matchesSearch = movie.title.toLowerCase().includes(searchQuery.toLowerCase())
@@ -27,13 +37,12 @@ export default function MoviesPage() {
 
       <main className="pt-24 pb-20 px-6 lg:px-8">
         <div className="container mx-auto">
-          {/* Page Header */}
+          
           <div className="mb-12">
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">Phim đang chiếu</h1>
             <p className="text-lg text-muted-foreground">Khám phá những bộ phim hot nhất hiện nay</p>
           </div>
 
-          {/* Search and Filter */}
           <div className="flex flex-col md:flex-row gap-4 mb-12">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -50,7 +59,6 @@ export default function MoviesPage() {
             </Button>
           </div>
 
-          {/* Genre Tags */}
           <div className="flex flex-wrap gap-2 mb-12">
             {genres.map((genre) => (
               <Badge
@@ -64,23 +72,17 @@ export default function MoviesPage() {
             ))}
           </div>
 
-          {/* Movies Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {filteredMovies.length > 0 ? (
               filteredMovies.map((movie) => (
-                <Link href={`/booking?movie=${movie.id}`} key={movie.id}>
+                <Link href={`/booking?movie=${movie.movie_id}`} key={movie.movie_id}>
                   <div className="group overflow-hidden border border-border/50 hover:border-border transition-all duration-300 cursor-pointer h-full rounded-xl shadow-sm bg-background">
                     <div className="aspect-[2/3] relative overflow-hidden bg-muted">
                       <img
-                        src={movie.image || "/placeholder.svg"}
+                        src={movie.poster || "/placeholder.svg"}
                         alt={movie.title}
                         className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
                       />
-                      <div className="absolute top-3 left-3">
-                        <Badge variant={movie.isNowShowing ? "default" : "secondary"} className="text-xs">
-                          {movie.isNowShowing ? "Đang công chiếu" : "Sắp công chiếu"}
-                        </Badge>
-                      </div>
                       <div className="absolute top-3 right-3 bg-background/90 backdrop-blur-sm px-2 py-1 rounded-md flex items-center gap-1">
                         <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
                         <span className="text-xs font-semibold">{movie.rating}</span>
@@ -91,7 +93,7 @@ export default function MoviesPage() {
                         {movie.title}
                       </h3>
                       <div className="flex flex-wrap gap-1 mb-3">
-                        {movie.genre.map((g) => (
+                        {movie.genre.map((g: string) => (
                           <Badge key={g} variant="secondary" className="text-xs">
                             {g}
                           </Badge>
@@ -100,7 +102,7 @@ export default function MoviesPage() {
                       <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{movie.description}</p>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Clock className="h-3 w-3" />
-                        <span>{movie.duration}</span>
+                        <span>{movie.duration} phút</span>
                       </div>
                     </div>
                   </div>

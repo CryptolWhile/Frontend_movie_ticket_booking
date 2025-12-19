@@ -1,14 +1,18 @@
+"use client"
 import StaffHeader from "@/components/staff-header"
 import { Film, ShoppingBag, Receipt, TrendingUp } from "lucide-react"
 import Link from "next/link"
+import { useEffect, useState } from "react"
 
 export default function StaffDashboard() {
-  const stats = [
-    { label: "Vé bán hôm nay", value: "127", icon: Film, color: "from-blue-500 to-cyan-500" },
-    { label: "Đồ ăn bán hôm nay", value: "89", icon: ShoppingBag, color: "from-purple-500 to-pink-500" },
-    { label: "Tổng doanh thu", value: "45.2M VNĐ", icon: TrendingUp, color: "from-green-500 to-emerald-500" },
-    { label: "Hóa đơn", value: "156", icon: Receipt, color: "from-orange-500 to-red-500" },
-  ]
+  const [stats, setStats] = useState([
+    { label: "Vé bán hôm nay", value: "-", icon: Film, color: "from-blue-500 to-cyan-500" },
+    { label: "Đồ ăn bán hôm nay", value: "-", icon: ShoppingBag, color: "from-purple-500 to-pink-500" },
+    { label: "Tổng doanh thu", value: "-", icon: TrendingUp, color: "from-green-500 to-emerald-500" },
+    { label: "Hóa đơn", value: "-", icon: Receipt, color: "from-orange-500 to-red-500" },
+  ])
+
+  const [activities, setActivities] = useState<{ customer: string; type: string; amount: string; time: string }[]>([])
 
   const quickActions = [
     {
@@ -26,6 +30,27 @@ export default function StaffDashboard() {
       color: "from-purple-500 to-pink-500",
     },
   ]
+
+  useEffect(() => {
+    // Lấy số liệu thống kê
+    fetch("http://localhost:8000/staff/dashboard/get_dashboard_stats.php")
+      .then(res => res.json())
+      .then(data => {
+        setStats([
+          { label: "Vé bán hôm nay", value: data.tickets_sold, icon: Film, color: "from-blue-500 to-cyan-500" },
+          { label: "Đồ ăn bán hôm nay", value: data.food_sold, icon: ShoppingBag, color: "from-purple-500 to-pink-500" },
+          { label: "Tổng doanh thu", value: data.total_revenue, icon: TrendingUp, color: "from-green-500 to-emerald-500" },
+          { label: "Hóa đơn", value: data.invoices_today, icon: Receipt, color: "from-orange-500 to-red-500" },
+        ])
+      })
+      .catch(err => console.error(err))
+
+    // Lấy hoạt động gần đây
+    fetch("http://localhost:8000/staff/dashboard/get_recent_activity.php")
+      .then(res => res.json())
+      .then(data => setActivities(data))
+      .catch(err => console.error(err))
+  }, [])
 
   return (
     <>
@@ -93,12 +118,7 @@ export default function StaffDashboard() {
           <h2 className="text-xl font-bold text-foreground mb-4">Hoạt động gần đây</h2>
           <div className="rounded-xl border border-border bg-card backdrop-blur-sm overflow-hidden">
             <div className="divide-y divide-border">
-              {[
-                { type: "Vé", customer: "Nguyễn Văn A", amount: "200,000 VNĐ", time: "5 phút trước" },
-                { type: "Đồ ăn", customer: "Trần Thị B", amount: "150,000 VNĐ", time: "12 phút trước" },
-                { type: "Vé", customer: "Lê Văn C", amount: "400,000 VNĐ", time: "18 phút trước" },
-                { type: "Combo", customer: "Phạm Thị D", amount: "550,000 VNĐ", time: "25 phút trước" },
-              ].map((activity, index) => (
+              {activities.map((activity, index) => (
                 <div key={index} className="flex items-center justify-between p-4 hover:bg-accent transition-colors">
                   <div className="flex items-center gap-4">
                     <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">

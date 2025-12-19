@@ -16,18 +16,28 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault()
 
-    if (password !== confirmPassword) {
-      alert("Mật khẩu xác nhận không khớp!")
-      return
-    }
-
-    // Frontend only - no actual authentication
-    console.log("Register attempt:", { name, email, password })
-    alert("Đăng ký thành công! (Demo - không có backend)")
+  if (password !== confirmPassword) {
+    alert("Mật khẩu xác nhận không khớp!")
+    return
   }
+
+  try {
+    const res = await fetch("http://localhost:8000/register.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password }),
+    })
+
+    const data = await res.json()
+    alert(data.message)
+  } catch (err) {
+    alert("Lỗi khi kết nối tới backend!")
+  }
+}
+
 
   return (
     <div className="min-h-screen bg-background">

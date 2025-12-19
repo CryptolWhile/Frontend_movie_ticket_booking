@@ -48,16 +48,27 @@ export function ShowtimeDialog({ open, onOpenChange, showtime, onSave }: Showtim
         date: "",
         time: "",
         room: "A1",
-        availableSeats: 40, // Changed default from 50 to 40
         branch: "HCM",
       })
     }
   }, [showtime, open])
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    onSave(formData as Showtime)
+
+    const payload = {
+      showtime_id: formData.id,
+      movie_id: formData.movieId,
+      room_id: formData.room,
+      show_date: formData.date,
+      start_time: formData.time,
+      end_time: formData.time,
+    }
+
+    onSave(payload as any)
   }
+
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -95,7 +106,7 @@ export function ShowtimeDialog({ open, onOpenChange, showtime, onSave }: Showtim
               <Input
                 id="date"
                 type="date"
-                value={formData.date}
+                value={formData.date ?? ""}
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                 required
               />
@@ -106,7 +117,7 @@ export function ShowtimeDialog({ open, onOpenChange, showtime, onSave }: Showtim
               <Input
                 id="time"
                 type="time"
-                value={formData.time}
+                value={formData.time ?? ""}
                 onChange={(e) => setFormData({ ...formData, time: e.target.value })}
                 required
               />
@@ -125,6 +136,8 @@ export function ShowtimeDialog({ open, onOpenChange, showtime, onSave }: Showtim
                   <SelectItem value="A2">Phòng A2</SelectItem>
                   <SelectItem value="B1">Phòng B1</SelectItem>
                   <SelectItem value="B2">Phòng B2</SelectItem>
+                  <SelectItem value="C1">Phòng C1</SelectItem>
+                  <SelectItem value="D1">Phòng D1</SelectItem>
                 </SelectContent>
               </Select>
             </div>

@@ -1,26 +1,53 @@
 "use client"
 
-import { use } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Calendar, Clock, MapPin, DollarSign, Zap, Glasses } from "lucide-react"
-import { showtimes } from "@/lib/showtimes-data"
-import { movies } from "@/lib/movies-data"
 import { SeatMap } from "@/components/seat-map"
 import { ROOM_TYPE_INFO } from "@/lib/seat-map-utils"
-import { getBookedSeats } from "@/lib/seat-bookings-data"
 import Link from "next/link"
+import { useParams } from "next/navigation"
 
-export default function ShowtimeDetailsPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params)
-  const showtime = showtimes.find((s) => s.id === id)
-  const movie = showtime ? movies.find((m) => m.id === showtime.movieId) : null
+const API_BASE = "http://localhost:8000/admin/showtimes"
 
-  const roomTypeInfo = showtime ? ROOM_TYPE_INFO[showtime.roomType] : null
-  const totalSeats = roomTypeInfo?.totalSeats || 40
+export default function ShowtimeDetailsPage() {
+  const params = useParams()
+  const { id } = params as { id: string }
 
-  const occupiedSeats = showtime ? getBookedSeats(showtime.id) : []
+  const [showtime, setShowtime] = useState<any>(null)
+  const [occupiedSeats, setOccupiedSeats] = useState<string[]>([])
+  const [pendingSeats, setPendingSeats] = useState<string[]>([])
+  const [revenue, setRevenue] = useState<number>(0)
 
-  if (!showtime || !movie || !roomTypeInfo) {
+
+  // ✅ Lấy dữ liệu xuất chiếu và ghế từ backend
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // Lấy chi tiết xuất chiếu
+        const res = await fetch(`${API_BASE}/get_showtime_details.php?showtime_id=${id}`)
+        const data = await res.json()
+        setShowtime(data)
+
+        // Lấy danh sách ghế đã đặt/đang chờ
+        const seatsRes = await fetch(`${API_BASE}/get_seats_by_showtime.php?showtime_id=${id}`)
+        const seatsData = await seatsRes.json()
+
+        setOccupiedSeats(seatsData.occupiedSeats ?? [])
+        setPendingSeats(seatsData.pendingSeats ?? [])
+        setRevenue(seatsData.revenue ?? 0)
+
+        
+
+      } catch (err) {
+        console.error("❌ Lỗi khi tải chi tiết xuất chiếu:", err)
+      }
+    }
+
+    fetchData()
+  }, [id])
+
+  if (!showtime) {
     return (
       <div className="p-8">
         <div className="text-center">
@@ -36,11 +63,12 @@ export default function ShowtimeDetailsPage({ params }: { params: Promise<{ id: 
     )
   }
 
-  const bookedSeats = occupiedSeats.length
-  const revenue = bookedSeats * 100000 // 100,000 VNĐ per ticket
+  const roomTypeInfo = ROOM_TYPE_INFO[showtime.room_type] || { name: "Phòng thường", description: "Không có mô tả" }
+  const totalSeats = showtime.total_seats ?? 40
+
 
   const getRoomTypeIcon = () => {
-    switch (showtime.roomType) {
+    switch (showtime.room_type) {
       case "C":
         return <Zap className="h-4 w-4" />
       case "D":
@@ -61,7 +89,7 @@ export default function ShowtimeDetailsPage({ params }: { params: Promise<{ id: 
           </Link>
         </Button>
         <h1 className="text-3xl font-bold tracking-tight mb-2">Chi tiết xuất chiếu</h1>
-        <p className="text-muted-foreground">Mã xuất chiếu: {showtime.id}</p>
+        <p className="text-muted-foreground">Mã xuất chiếu: {showtime.showtime_id}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
@@ -69,24 +97,26 @@ export default function ShowtimeDetailsPage({ params }: { params: Promise<{ id: 
         <div className="lg:col-span-1">
           <div className="border border-border/50 rounded-lg p-6 bg-card/50 backdrop-blur-sm">
             <img
-              src={movie.image || "/placeholder.svg"}
-              alt={movie.title}
+              src={showtime.poster ? showtime.poster : "/placeholder.svg"}
+              alt={showtime.movie_title}
               className="w-full aspect-[2/3] object-cover rounded-lg mb-4"
             />
-            <h2 className="text-xl font-bold mb-2">{movie.title}</h2>
+            <h2 className="text-xl font-bold mb-2">{showtime.movie_title}</h2>
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Calendar className="h-4 w-4" />
-                <span>{new Date(showtime.date).toLocaleDateString("vi-VN")}</span>
+                <span>{new Date(showtime.show_date).toLocaleDateString("vi-VN")}</span>
               </div>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Clock className="h-4 w-4" />
-                <span>{showtime.time}</span>
+                <span>
+                  {showtime.start_time} - {showtime.end_time}
+                </span>
               </div>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <MapPin className="h-4 w-4" />
                 <span>
-                  Phòng {showtime.room} - {showtime.branch === "HCM" ? "Hồ Chí Minh" : "Hà Nội"}
+                   {showtime.room_name} - {showtime.cinema_name}
                 </span>
               </div>
             </div>
@@ -109,11 +139,17 @@ export default function ShowtimeDetailsPage({ params }: { params: Promise<{ id: 
               </div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Đã đặt</span>
-                <span className="font-semibold text-red-500">{bookedSeats}</span>
+                <span className="font-semibold text-red-500">{occupiedSeats.length}</span>
+              </div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm text-muted-foreground">Chưa thanh toán</span>
+                <span className="font-semibold text-yellow-500">{pendingSeats.length}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Còn trống</span>
-                <span className="font-semibold text-green-500">{totalSeats - bookedSeats}</span>
+                <span className="font-semibold text-green-500">
+                  {totalSeats - occupiedSeats.length - pendingSeats.length}
+                </span>
               </div>
             </div>
 
@@ -123,7 +159,10 @@ export default function ShowtimeDetailsPage({ params }: { params: Promise<{ id: 
                 <span className="text-sm text-muted-foreground">Doanh thu ước tính</span>
               </div>
               <p className="text-2xl font-bold">{revenue.toLocaleString("vi-VN")} VNĐ</p>
-              <p className="text-xs text-muted-foreground mt-1">{bookedSeats} vé × 100,000 VNĐ</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {occupiedSeats.length} vé đã thanh toán
+              </p>
+
             </div>
           </div>
         </div>
@@ -132,8 +171,13 @@ export default function ShowtimeDetailsPage({ params }: { params: Promise<{ id: 
         <div className="lg:col-span-2">
           <div className="border border-border/50 rounded-lg p-6 bg-card/50 backdrop-blur-sm">
             <h3 className="text-xl font-semibold mb-4">Sơ đồ chỗ ngồi</h3>
-
-            <SeatMap roomType={showtime.roomType} occupiedSeats={occupiedSeats} disabled={true} showLegend={true} />
+            <SeatMap
+              roomType={showtime.room_type}
+              occupiedSeats={occupiedSeats}
+              selectedSeats={pendingSeats}
+              disabled={true}
+              showLegend={true}
+            />
           </div>
         </div>
       </div>

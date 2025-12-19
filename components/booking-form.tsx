@@ -1,18 +1,14 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Clock, CreditCard, ShoppingCart, Play, AlertCircle, MapPin, Popcorn, Award } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { getShowtimesByMovieId } from "@/lib/showtimes-data"
-import { concessions } from "@/lib/concessions-data"
 import { SeatMap } from "@/components/seat-map"
-import { getTicketPrices } from "@/lib/pricing-utils"
 import Link from "next/link"
-import { getBookedSeats } from "@/lib/seat-bookings-data"
 
 const POINTS_TO_VND = 1000 // 1 point = 1,000 VND
 
@@ -52,23 +48,21 @@ export function BookingForm({ movie }: { movie: Movie }) {
   })
   const [concessionQuantities, setConcessionQuantities] = useState<Record<string, number>>({})
   const [showTrailer, setShowTrailer] = useState(false)
-
   const [pointsToUse, setPointsToUse] = useState(0)
   const [applyPointsTo, setApplyPointsTo] = useState<"tickets" | "concessions" | null>(null)
+  const [userPoints, setUserPoints] = useState(150) // Fetch động sau
+  const [movieShowtimes, setMovieShowtimes] = useState<any[]>([]) // Fetch từ API
+  const [concessionsData, setConcessionsData] = useState<any[]>([]) // Fetch từ API
+  const [occupiedSeats, setOccupiedSeats] = useState<string[]>([]) // Fetch từ API
+  const [currentPrices, setCurrentPrices] = useState({ adult: 90000, student: 45000 }) // Fetch từ API
+  const [isLoggedIn, setIsLoggedIn] = useState(false) // Kiểm tra đăng nhập
 
-  const userPoints = 150
-
-  const movieShowtimes = getShowtimesByMovieId(movie.id)
   const filteredShowtimes = selectedBranch ? movieShowtimes.filter((s) => s.branch === selectedBranch) : movieShowtimes
   const selectedShowtimeData = filteredShowtimes.find((s) => s.id === selectedShowtime)
 
-  const currentPrices = selectedShowtimeData
-    ? getTicketPrices(selectedShowtimeData.roomType)
-    : { adult: 90000, student: 45000 }
-
   const totalPrice = ticketQuantities.adult * currentPrices.adult + ticketQuantities.student * currentPrices.student
   const concessionsTotal = Object.entries(concessionQuantities).reduce((sum, [id, qty]) => {
-    const concession = concessions.find((c) => c.id === id)
+    const concession = concessionsData.find((c) => c.id === id)
     return sum + (concession ? concession.price * qty : 0)
   }, 0)
 
@@ -90,7 +84,93 @@ export function BookingForm({ movie }: { movie: Movie }) {
 
   const hasNoShowtimes = !movie.isNowShowing || movieShowtimes.length === 0
 
-  const occupiedSeats = selectedShowtimeData ? getBookedSeats(selectedShowtimeData.id) : []
+  useEffect(() => {
+    // Kiểm tra đăng nhập từ localStorage
+    const user = localStorage.getItem("user")
+    if (user) {
+      const parsedUser = JSON.parse(user)
+      setIsLoggedIn(true)
+      setCustomerInfo({
+        fullName: parsedUser.name || "",
+        email: parsedUser.email || "",
+        phone: parsedUser.phone || "",
+      })
+    } else {
+      setIsLoggedIn(false)
+    }
+
+    // Fetch dữ liệu động từ PHP
+    const fetchData = async () => {
+      // Fetch showtimes
+      const showtimesRes = await fetch(`http://localhost:8000/user/booking/get_showtimes.php?movie_id=${movie.id}`)
+      const showtimes = await showtimesRes.json()
+      setMovieShowtimes(showtimes)
+
+      // Fetch concessions
+      const concessionsRes = await fetch('http://localhost:8000/user/booking/get_concessions.php')
+      const cons = await concessionsRes.json()
+      setConcessionsData(cons)
+
+      // Fetch user points nếu đã đăng nhập
+      if (isLoggedIn && customerInfo.email) {
+        const pointsRes = await fetch('http://localhost:8000/user/booking/get_user_points.php', { 
+          method: 'POST', 
+          body: JSON.stringify({ email: customerInfo.email }) 
+        })
+        const pointsData = await pointsRes.json()
+        setUserPoints(pointsData.point || 150)
+      }
+    }
+    fetchData()
+  }, [movie.id, isLoggedIn, customerInfo.email]) // Thêm isLoggedIn vào dependency
+
+  useEffect(() => {
+    if (!selectedShowtime) return;
+
+    let interval: NodeJS.Timeout;
+
+    const fetchBookedSeats = async () => {
+      try {
+        const res = await fetch(
+          `http://localhost:8000/user/booking/get_booked_seats.php?showtime_id=${selectedShowtime}`
+        );
+        const data = await res.json();
+        if (data.bookedSeats) {
+          setOccupiedSeats(data.bookedSeats);
+        }
+      } catch (err) {
+        console.error("Lỗi tải ghế đã đặt:", err);
+      }
+    };
+
+    const fetchPrices = async () => {
+      try {
+        const res = await fetch(
+          `http://localhost:8000/user/booking/get_prices.php?room_type=${selectedShowtimeData?.roomType}`
+        );
+        const data = await res.json();
+        if (data && data.adult && data.student) {
+          setCurrentPrices(data);
+        }
+      } catch (err) {
+        console.error("Lỗi tải giá vé:", err);
+      }
+    };
+
+    // Lần đầu: fetch ngay
+    fetchBookedSeats();
+    fetchPrices();
+
+    // Sau đó: cập nhật ghế mỗi 5 giây
+    interval = setInterval(() => {
+      fetchBookedSeats();
+    }, 5000);
+
+    // Cleanup khi rời khỏi suất chiếu
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [selectedShowtime, selectedShowtimeData?.roomType]);
 
   const handleSeatClick = (seat: string) => {
     if (occupiedSeats.includes(seat)) return
@@ -102,45 +182,99 @@ export function BookingForm({ movie }: { movie: Movie }) {
     }
   }
 
-  const handleSubmit = () => {
-    const bookingData = {
-      bookingId: `CM${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, "0")}${String(new Date().getDate()).padStart(2, "0")}${String(Math.floor(Math.random() * 100000)).padStart(5, "0")}`,
-      movie: {
-        title: movie.title,
-        genre: movie.genre.join(", "),
-      },
-      selectedShowtime: selectedShowtimeData,
+  // Cảnh báo nếu ghế đang chọn bị người khác đặt
+  useEffect(() => {
+    if (selectedSeats.length === 0 || occupiedSeats.length === 0) return;
+
+    const conflictedSeats = selectedSeats.filter(seat => occupiedSeats.includes(seat));
+
+    if (conflictedSeats.length > 0) {
+      alert(
+        `Ghế ${conflictedSeats.join(", ")} đã được đặt bởi người khác! Vui lòng chọn ghế khác.`
+      );
+      setSelectedSeats(prev => prev.filter(s => !conflictedSeats.includes(s)));
+    }
+  }, [occupiedSeats, selectedSeats]);
+
+  const handleSubmit = async () => {
+    if (!isLoggedIn) {
+      alert('Vui lòng đăng nhập để đặt vé!');
+      router.push('/login');
+      return;
+    }
+
+    const concessionsDataToSend = Object.entries(concessionQuantities)
+      .filter(([_, qty]) => qty > 0)
+      .map(([id, qty]) => {
+        // Tìm thông tin chi tiết của món ăn từ mảng gốc
+        const itemInfo = concessionsData.find((c) => c.id === id);
+        return {
+          id: id,
+          quantity: qty,
+          price: itemInfo?.price || 0,
+          name: itemInfo?.name || "Bắp nước", // <--- QUAN TRỌNG: Phải thêm dòng này để lưu tên
+          description: itemInfo?.description || ""
+        };
+      });
+
+    const payload = {
+      showtime_id: selectedShowtime,
       selectedSeats,
       ticketQuantities,
-      concessions: Object.entries(concessionQuantities)
-        .filter(([_, qty]) => qty > 0)
-        .map(([id, qty]) => ({
-          ...concessions.find((c) => c.id === id)!,
-          quantity: qty,
-        })),
-      totalPrice,
-      concessionsTotal,
-      pointsDiscount,
-      grandTotal,
       customerInfo: {
-        name: customerInfo.fullName,
+        fullName: customerInfo.fullName,
         email: customerInfo.email,
         phone: customerInfo.phone,
       },
-      cinema: {
-        name: selectedBranch === "HCM" ? "CineMax Nguyễn Huệ" : "CineMax Hà Nội",
-        address: selectedBranch === "HCM" ? "123 Nguyễn Huệ, Quận 1, TP.HCM" : "456 Hoàn Kiếm, Hà Nội",
-        branch: selectedBranch,
-      },
+      concessions: concessionsDataToSend,
+      pointsToUse,
+    };
+
+    try {
+      const res = await fetch('http://localhost:8000/user/booking/complete_booking.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await res.json();
+
+      if (!result.success) throw new Error(result.error);
+
+      setUserPoints(result.new_points);
+
+      const bookingId = `CM${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}${String(new Date().getDate()).padStart(2, '0')}${String(Math.floor(Math.random() * 100000)).padStart(5, '0')}`;
+
+      const fullBookingData = {
+        bookingId,
+        movie: { title: movie.title, genre: movie.genre.join(', ') },
+        selectedShowtime: selectedShowtimeData,
+        selectedSeats,
+        ticketQuantities,
+        concessions: concessionsDataToSend,
+        totalPrice,
+        concessionsTotal,
+        pointsDiscount,
+        grandTotal,
+        customerInfo: { name: customerInfo.fullName, email: customerInfo.email, phone: customerInfo.phone },
+        cinema: {
+          name: selectedBranch === 'HCM' ? 'CineMax Phở Anh Hai' : 'CineMax Số 10 Đan Phượng',
+          address: selectedBranch === 'HCM' ? '123 Nguyễn Huệ, Quận 1, TP.HCM' : 'Số 10 Đan Phượng, Hà Nội',
+          branch: selectedBranch,
+        },
+      };
+
+      const history = JSON.parse(sessionStorage.getItem('bookingHistory') || '[]');
+      history.push(fullBookingData);
+      sessionStorage.setItem('bookingHistory', JSON.stringify(history));
+      sessionStorage.setItem('bookingData', JSON.stringify(fullBookingData));
+
+      router.push('/confirmation');
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Lỗi không xác định';
+      alert('Đặt vé thất bại: ' + msg);
     }
-
-    const bookingHistory = JSON.parse(sessionStorage.getItem("bookingHistory") || "[]")
-    bookingHistory.push(bookingData)
-    sessionStorage.setItem("bookingHistory", JSON.stringify(bookingHistory))
-
-    sessionStorage.setItem("bookingData", JSON.stringify(bookingData))
-    router.push("/confirmation")
-  }
+  };
 
   if (hasNoShowtimes) {
     return (
@@ -257,7 +391,7 @@ export function BookingForm({ movie }: { movie: Movie }) {
               >
                 <MapPin className="h-8 w-8 mb-2" />
                 <span className="font-semibold text-lg">TP. Hồ Chí Minh</span>
-                <span className="text-sm text-muted-foreground mt-1">CineMax Nguyễn Huệ</span>
+                <span className="text-sm text-muted-foreground mt-1">CineMax Phở Anh Hai</span>
                 <RadioGroupItem value="HCM" className="absolute top-4 right-4" />
               </label>
               <label
@@ -267,7 +401,7 @@ export function BookingForm({ movie }: { movie: Movie }) {
               >
                 <MapPin className="h-8 w-8 mb-2" />
                 <span className="font-semibold text-lg">Hà Nội</span>
-                <span className="text-sm text-muted-foreground mt-1">CineMax Hoàn Kiếm</span>
+                <span className="text-sm text-muted-foreground mt-1">CineMax Số 10 Đan Phượng</span>
                 <RadioGroupItem value="HN" className="absolute top-4 right-4" />
               </label>
             </div>
@@ -290,7 +424,7 @@ export function BookingForm({ movie }: { movie: Movie }) {
             <p className="text-muted-foreground text-center py-8">Vui lòng chọn chi nhánh trước</p>
           ) : (
             <div className="space-y-4">
-              <RadioGroup value={selectedShowtime?.toString()} onValueChange={(value) => setSelectedShowtime(value)}>
+              <RadioGroup value={selectedShowtime ?? ""} onValueChange={(value) => setSelectedShowtime(value)}>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {filteredShowtimes.slice(0, 12).map((showtime) => (
                     <label
@@ -474,6 +608,11 @@ export function BookingForm({ movie }: { movie: Movie }) {
 
           {selectedSeats.length !== totalTickets || totalTickets === 0 ? (
             <p className="text-muted-foreground text-center py-8">Vui lòng chọn đủ {totalTickets} ghế ngồi trước</p>
+          ) : !isLoggedIn ? (
+            <div className="text-center py-8">
+              <p className="text-muted-foreground mb-4">Vui lòng đăng nhập để tiếp tục đặt vé.</p>
+              <Button onClick={() => router.push('/login')}>Đăng nhập</Button>
+            </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2 md:col-span-2">
@@ -527,7 +666,7 @@ export function BookingForm({ movie }: { movie: Movie }) {
             <p className="text-muted-foreground text-center py-8">Vui lòng điền thông tin khách hàng trước</p>
           ) : (
             <div className="space-y-4">
-              {concessions.map((concession) => (
+              {concessionsData.map((concession) => (
                 <div key={concession.id} className="p-4 border border-border rounded-lg">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
@@ -851,7 +990,7 @@ export function BookingForm({ movie }: { movie: Movie }) {
                 {Object.entries(concessionQuantities)
                   .filter(([_, qty]) => qty > 0)
                   .map(([id, qty]) => {
-                    const concession = concessions.find((c) => c.id === id)
+                    const concession = concessionsData.find((c) => c.id === id)
                     if (!concession) return null
                     return (
                       <div key={id} className="flex justify-between text-sm mb-2">
