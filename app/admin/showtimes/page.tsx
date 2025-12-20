@@ -119,12 +119,96 @@ export default function ShowtimesManagementPage() {
   })
 
   // Các hàm handleAdd, Edit, Delete giữ nguyên...
-  const handleAddShowtime = async (showtime: any) => { /* ...code cũ... */ }
-  const handleEditShowtime = async (updatedShowtime: any) => { /* ...code cũ... */ }
-  const handleDeleteShowtime = async (id: string) => { /* ...code cũ... */ }
-  const openEditDialog = (s: any) => { /* ...code cũ... */ }
-  const openAddDialog = () => { /* ...code cũ... */ }
-  const handleRowDoubleClick = (showtimeId: string) => { router.push(`/admin/showtimes/${showtimeId}`) }
+  const handleAddShowtime = async (showtime: any) => {
+  try {
+    // Sử dụng FormData để gửi dữ liệu theo POST
+    const formData = new FormData()
+    formData.append("showtime_id", showtime.showtime_id)
+    formData.append("movie_id", String(showtime.movie_id))
+    formData.append("room_id", showtime.room_id)
+    formData.append("show_date", showtime.show_date)
+    formData.append("start_time", showtime.start_time)
+    formData.append("end_time", showtime.end_time)
+
+    const res = await fetch(`${API_BASE}/add_showtime.php`, {
+      method: "POST",
+      body: formData,
+    })
+
+    const data = await res.json()
+    if (data.message) {
+      alert("✅ Thêm thành công! Ghế trống: " + data.available_seats)
+      await loadShowtimes()
+    } else {
+      alert("❌ " + data.error)
+    }
+  } catch (e) {
+    console.error(e)
+    alert("❌ Lỗi khi thêm lịch chiếu")
+  }
+  setIsDialogOpen(false)
+}
+
+
+  const handleEditShowtime = async (updatedShowtime: any) => {
+    try {
+      const res = await fetch(`${API_BASE}/update_showtime.php`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedShowtime),
+      })
+      const data = await res.json()
+      if (data.message) {
+        alert("✅ Cập nhật thành công")
+        await loadShowtimes()
+      } else alert("❌ " + data.error)
+    } catch (e) {
+      console.error(e)
+    }
+    setEditingShowtime(null)
+    setIsDialogOpen(false)
+  }
+
+  const handleDeleteShowtime = async (id: string) => {
+    if (!confirm("Bạn có chắc chắn muốn xóa xuất chiếu này?")) return
+    try {
+      const res = await fetch(`${API_BASE}/delete_showtime.php`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ showtime_id: id }),
+      })
+      const data = await res.json()
+      if (data.message) {
+        alert("🗑️ " + data.message)
+        setShowtimes(showtimes.filter((s) => s.showtime_id !== id))
+      } else alert("❌ " + data.error)
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const openEditDialog = (s: any) => {
+    setEditingShowtime({
+      id: s.showtime_id,
+      movieId: Number(s.movie_id),
+      date: s.show_date,
+      time: s.start_time,
+      room: s.room_id,
+      availableSeats: s.available_seats,
+      branch: s.city, // nếu có branch từ city
+    })
+    setIsDialogOpen(true)
+  }
+
+
+  const openAddDialog = () => {
+    setEditingShowtime(null)
+    setIsDialogOpen(true)
+  }
+
+  const handleRowDoubleClick = (showtimeId: string) => {
+    router.push(`/admin/showtimes/${showtimeId}`)
+  }
 
   return (
     <div className="p-8">
