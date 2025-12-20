@@ -1,37 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<p align="center">
+  <a href="https://www.uit.edu.vn/" title="Trường Đại học Công nghệ Thông tin" style="border: none;">
+    <img src="https://i.imgur.com/WmMnSRt.png" alt="Trường Đại học Công nghệ Thông tin | University of Information Technology">
+  </a>
+</p>
 
-## Getting Started
+<h1 align="center"> IS207.Q13 - Web Application Development </h1>
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## About my team
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| **Student ID** | **Member** | **Email** |
+|--------------|-----------|-----------|
+| 23520722 | Nguyen Vo Ngoc Khanh | 23520722@gm.uit.edu.vn |
+| 23520690 | Le Nguyen Minh Khang | 23520690@gm.uit.edu.vn |
+| 23520506 | Nguyen Thi Phuong Hoa | 23520506@gm.uit.edu.vn |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Course information
 
-## Learn More
+- **University**: University of Information Technology - VNUHCM UIT
+- **Faculty**: Information System
+- **Semester**: 1
+- **Year**: 2025 - 2026
+- **Teacher**: ThS. Ta Viet Phuong
+- **Course length**: 15 weeks
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Final Project
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Movie Ticket Booking Web Application**
 
-## Deploy on Vercel
+### Project Description
+This project is a web-based movie ticket booking system that allows users to:
+- Browse currently showing movies
+- View movie details and showtimes
+- Select seats and book tickets online
+- Manage booking information
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The system is developed following a **client–server architecture**, separating frontend and backend for better scalability and maintainability.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-"# IS207_Frontend_movie_ticket_booking" 
+---
+
+## Project Repositories
+
+- **Frontend Repository**:  
+  https://github.com/CryptolWhile/Frontend_movie_ticket_booking
+
+- **Backend Repository**:  
+  https://github.com/CryptolWhile/Backend_movie_ticket_booking
+
+---
+
+## Technologies Used
+
+### Frontend
+- HTML, CSS, JavaScript
+- (Optional) Framework: React / Vue / Vanilla JS
+- GitHub Pages (for deployment)
+
+### Backend
+- PHP
+- MySQL / TiDB (Aiven)
+- RESTful API
+
+---
+
+## System Architecture
+
